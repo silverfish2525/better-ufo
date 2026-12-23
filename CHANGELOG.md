@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## v4.0.0 (2026-12-23)
+
+better-ufo is now written for [Effect](https://effect.website) 4 ([#2](https://github.com/silverfish2525/better-ufo/pull/2)). [The migration guide](https://github.com/silverfish2525/better-ufo/blob/main/docs/migration-v4.md) lists every change and what to do.
+
+### v4.0.0 Breaking
+
+- `effect` 4.2.1 or later is a peer dependency.
+- `withPort` and `withPathParameters` return a `Result` with a typed error instead of throwing.
+- Missing parts of a parsed URL are `Option.none()`, not `""` or `undefined`.
+- `$URL` and `createURL` are removed. Use `toURL`.
+
+### v4.0.0 Security
+
+- `isScriptProtocol` recognises a whole URL such as `javascript:alert(1)`, not only the bare protocol.
+- `withPathParameters` refuses a value that adds a `.` or `..` segment, a host or a scheme.
+- Functions that take a relative path no longer return one that a browser reads as a host or a script URL.
+
+### v4.0.0 Added
+
+- Data-last forms for `pipe`, and schemas for parsed URLs and ports.
+
+### v4.0.0 Fixed
+
+- A constant type always equals the value at runtime.
+
+[Compare changes](https://github.com/silverfish2525/better-ufo/compare/v3.0.0...v4.0.0)
+
 ## v3.0.0 (2026-07-11)
 
 ### v3.0.0 Breaking

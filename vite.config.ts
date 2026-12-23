@@ -147,6 +147,7 @@ export default defineConfig({
     failOnWarn: "ci-only",
     platform: "neutral",
     publint: { strict: true },
+    suppressWarnings: "TypeScript Go is experimental",
     target: "esnext",
   },
   test: {

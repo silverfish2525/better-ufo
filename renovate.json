@@ -21,7 +21,6 @@
         "vite-plus",
         "vitest",
         "@vitest/coverage-v8",
-        "typescript",
         "effect",
         "@effect/tsgo",
         "@effect/vitest",

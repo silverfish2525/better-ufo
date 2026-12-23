@@ -143,11 +143,12 @@ export default defineConfig({
   },
   pack: {
     attw: { level: "error", profile: "esm-only" },
+    // Without this, a transitive `typescript` is used and the Effect types become `any`.
+    dts: { generator: "tsrs" },
     exports: true,
     failOnWarn: "ci-only",
     platform: "neutral",
     publint: { strict: true },
-    suppressWarnings: "TypeScript Go is experimental",
     target: "esnext",
   },
   test: {
@@ -163,6 +164,5 @@ export default defineConfig({
     },
     exclude: [...configDefaults.exclude, "tools/**"],
     sequence: { shuffle: true },
-    typecheck: { enabled: true },
   },
 });

@@ -103,7 +103,7 @@ Every security guard stays: null-prototype query objects, ignored `__proto__`/`c
 
 Vite+ runs everything, and the checks follow [Rat Stack](https://ratstack.sh)'s "smallest useful floor": strict types with Effect diagnostics, type-aware lint, a format check, behaviour tests with `@effect/vitest`, and a fail-closed commit gate plus CI. `vp run test` is the only gate, and it is the same locally, in the hook and in CI.
 
-Vite+ type-checks and lints with `tsrs`. `@effect/tsgo` patches `tsrs`, TypeScript and Oxlint in `prepare`, so `vp check`, `tsc` and the editor all know the Effect rules. `tsrs` is overridden to 7.1.0, because Vite+ ships a release candidate. The Effect presets report warnings, and the gate denies warnings, so no rule is listed again.
+Vite+ type-checks and lints with `tsrs`. There is no `typescript` dependency. `@effect/tsgo` patches `tsrs` and Oxlint in `prepare`, so `vp check` knows the Effect rules. `vp check` also checks the type tests, and `vp pack` writes the declarations with `tsrs`. That generator is set by name: a transitive `typescript` would be used otherwise, and it turns the Effect types into `any`. `tsrs` is overridden to 7.1.0, because Vite+ ships a release candidate. The Effect presets report warnings, and the gate denies warnings, so no rule is listed again.
 
 A lint rule is off only when it conflicts with Effect's own style or bans ordinary syntax. A rule that never fires stays on.
 

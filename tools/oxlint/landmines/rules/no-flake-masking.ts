@@ -61,7 +61,7 @@ export const noFlakeMasking = defineRule({
       timeout: budgetMessage(
         "This test or config sets an explicit timeout",
         "A larger deadline can hide a test that never receives its completion signal",
-        "await the completion signal, move setup into a shared `Layer`, or document the budget in `tools/oxlint/landmines/baseline.json`"
+        "await the completion signal, or move setup into a shared `Layer`"
       ),
     },
   },

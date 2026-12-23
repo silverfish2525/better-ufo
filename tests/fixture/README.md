@@ -1,6 +1,6 @@
 # WPT Fixture
 
-Vendored WHATWG Web Platform Tests fixtures used by the parity ratchet in `tests/wpt-urltestdata.test.ts`.
+Vendored WHATWG Web Platform Tests fixtures used by `tests/wpt-urltestdata.test.ts` and `tests/encoding.test.ts`.
 
 Sources:
 

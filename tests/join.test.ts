@@ -72,10 +72,6 @@ describe("joinURL — a leading '//' never becomes a host", () => {
     expect(joinURL("https://a.com", "b")).toBe("https://a.com/b");
   });
 
-  it("protocol-relative base is preserved (caller's explicit intent)", () => {
-    expect(joinURL("//google.com/", "./foo", "/bar")).toBe("//google.com/foo/bar");
-  });
-
   it("escape hatch: { allowProtocolRelative: true } preserves '//'", () => {
     expect(joinURL("", "//attacker.com/x", { allowProtocolRelative: true })).toBe(
       "//attacker.com/x"

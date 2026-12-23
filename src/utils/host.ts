@@ -1,4 +1,7 @@
-import { Option, Result, Schema, String } from "effect";
+import * as Option from "effect/Option";
+import * as Result from "effect/Result";
+import * as Schema from "effect/Schema";
+import * as String from "effect/String";
 
 import * as Percent from "../_percent";
 import * as Split from "../_split";
@@ -42,11 +45,6 @@ const changeHost = (input: string, host: string): string => {
 export function withHost<const NewHost extends string>(
   host: NewHost
 ): <const Input extends string>(input: Input) => WithHostResult<Input, NewHost>;
-export function withHost<const Input extends string, const NewHost extends string>(
-  input: Input,
-  host: NewHost
-): WithHostResult<Input, NewHost>;
-export function withHost(input: string, host: string): string;
 /**
  * Replaces the host and port of a URL that has a host. Everything else stays.
  *
@@ -61,14 +59,17 @@ export function withHost(input: string, host: string): string;
  *
  * @group host
  */
+export function withHost<const Input extends string, const NewHost extends string>(
+  input: Input,
+  host: NewHost
+): WithHostResult<Input, NewHost>;
+export function withHost(input: string, host: string): string;
 export function withHost(
   ...parameters: DataLast.DataLastArguments<string>
 ): string | ((input: string) => string) {
   return DataLast.applyDataLast(parameters, changeHost);
 }
 
-export function withoutHost<const S extends string>(input: S): Refine<S, WithoutHost<S>>;
-export function withoutHost(input: string): string;
 /**
  * Keeps the path, query and fragment only.
  *
@@ -80,6 +81,8 @@ export function withoutHost(input: string): string;
  *
  * @group host
  */
+export function withoutHost<const S extends string>(input: S): Refine<S, WithoutHost<S>>;
+export function withoutHost(input: string): string;
 export function withoutHost(input: string): string {
   const { hash, pathname, search } = Parse.parseURL(input);
 
@@ -94,15 +97,15 @@ export function withoutHost(input: string): string {
 const stripPort = (host: string): string => host.replace(/(?<=[^:]):\d*$/u, "");
 
 /** Digits only: `Number` would also accept `1e2`, `0x50` and `" 80 "`. */
-const Digits = Schema.String.check(Schema.isPattern(/^\d+$/u));
+const Digits = /* @__PURE__ */ Schema.String.check(Schema.isPattern(/^\d+$/u));
 
 /** A port as `withPort` takes it: a number, or a string of digits. */
-const PortInput = Schema.Union([
+const PortInput = /* @__PURE__ */ Schema.Union([
   SchemaModule.Port,
   Digits.pipe(Schema.decodeTo(Schema.FiniteFromString), Schema.decodeTo(SchemaModule.Port)),
 ]);
 
-const decodePort = Schema.decodeResult(PortInput);
+const decodePort = /* @__PURE__ */ Schema.decodeResult(PortInput);
 
 const changePort = (
   input: string,
@@ -116,10 +119,6 @@ const changePort = (
 export function withPort<const Port extends string | number>(
   port: Port
 ): <const Input extends string>(input: Input) => WithPortResult<Input, Port>;
-export function withPort<const Input extends string, const Port extends string | number>(
-  input: Input,
-  port: Port
-): WithPortResult<Input, Port>;
 /**
  * Adds or replaces the port of a URL that has a host. A port that is not an integer from 1 to 65535
  * fails with `InvalidPort`.
@@ -133,6 +132,10 @@ export function withPort<const Input extends string, const Port extends string |
  *
  * @group host
  */
+export function withPort<const Input extends string, const Port extends string | number>(
+  input: Input,
+  port: Port
+): WithPortResult<Input, Port>;
 export function withPort(
   ...parameters: DataLast.DataLastArguments<string | number>
 ):
@@ -141,8 +144,6 @@ export function withPort(
   return DataLast.applyDataLast(parameters, changePort);
 }
 
-export function withoutPort<const Input extends string>(input: Input): WithoutPortResult<Input>;
-export function withoutPort(input: string): string;
 /**
  * Removes the port.
  *
@@ -154,12 +155,12 @@ export function withoutPort(input: string): string;
  *
  * @group host
  */
+export function withoutPort<const Input extends string>(input: Input): WithoutPortResult<Input>;
+export function withoutPort(input: string): string;
 export function withoutPort(input: string): string {
   return changeAuthority(input, stripPort);
 }
 
-export function withoutAuth<const Input extends string>(input: Input): WithoutAuthResult<Input>;
-export function withoutAuth(input: string): string;
 /**
  * Removes the username and password.
  *
@@ -171,6 +172,8 @@ export function withoutAuth(input: string): string;
  *
  * @group host
  */
+export function withoutAuth<const Input extends string>(input: Input): WithoutAuthResult<Input>;
+export function withoutAuth(input: string): string;
 export function withoutAuth(input: string): string {
   const parsed = Parse.parseURL(input);
 

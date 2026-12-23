@@ -109,7 +109,7 @@ A lint rule is off only when it conflicts with Effect's own style or bans ordina
 
 Lint plugins are vendored under `tools/oxlint`, with sources in its `PROVENANCE.md`: Dillon Mulroy's `anti-slop` and `landmines` (MIT), rat-stack's own plugins (MIT), and Devin Jameson's `effect-traits`. The `effect-traits` repository has no LICENSE file; its README tells projects to copy and commit the rules. The rules themselves are in `.agents/traits/` and bind every changed line. None of this is in the published package.
 
-Rat Stack's comment ban is not adopted for `src/`, because `automd` builds `docs/api.md` from the JSDoc there.
+Rat Stack's comment ban is not adopted for `src/`, because `tools/api-docs.ts` builds `docs/api.md` from the JSDoc there, and editors show it.
 
 Not adopted, because this is a single pure library: Alchemy, Turbo, Lefthook (Vite+ covers both), XState, services and layers.
 
@@ -168,3 +168,12 @@ A tag starts `publish.yml`. Its first job builds and tests without a cache and m
 ### 18. Node.js 22 stays supported
 
 Node.js 22 gets security fixes until 2027-04-30, and the library needs nothing newer. CI tests 22, 24 and 26. Development uses 26.
+
+### 19. Size and speed
+
+- The package has one file for each module (`unbundle`). `sideEffects: false` works on whole files, so a single file made every bundle carry Schema: `isRelative` cost 88 kB, and now costs 0.1 kB.
+- `src/` imports `effect/Option`, not `effect`, which loads every module. A lint rule checks this.
+- A top-level call has `/* @__PURE__ */`, so a bundler can drop it.
+- `encodeQueryValue` uses `JSON.stringify`, because Schema would add 70 kB to each bundle with a query.
+- The errors stay Schema classes, so `withPort` and `withPathParameters` still bring Schema.
+- These Rolldown options were measured, and do nothing for this package: `lazyBarrel`, `inlineConst`, `chunkModulesOrder`, `chunkOptimization` and `pifeForModuleWrappers`. `strictExecutionOrder` makes `joinURL` 33 times larger.

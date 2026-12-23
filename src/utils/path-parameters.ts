@@ -1,4 +1,6 @@
-import { Option, Record, Result } from "effect";
+import * as Option from "effect/Option";
+import * as Record from "effect/Record";
+import * as Result from "effect/Result";
 
 import * as Segments from "../_segments";
 import * as Split from "../_split";
@@ -87,6 +89,25 @@ const changesRoute = (path: string, plainPath: string): boolean => {
   );
 };
 
+/**
+ * Fills the placeholders of a path template. Each value is encoded, so it stays inside its segment.
+ *
+ * A value that makes a segment `.` or `..`, or that adds a host or a scheme, fails with
+ * `PathTraversal`, because a browser would leave the path of the template. The other errors depend
+ * on the options.
+ *
+ * @example
+ *
+ * ```js
+ * withPathParameters("/users/{id}", { id: "a/b" }); // Result.succeed("/users/a%2Fb")
+ * withPathParameters("/users/{id}/posts", { id: ".." }); // fails with PathTraversal
+ *
+ * withPathParameters("/users/:id:", { id: 1 }, { delimiters: [":", ":"] });
+ * // fails with InvalidDelimiters, because both are the same
+ * ```
+ *
+ * @group paths
+ */
 export function withPathParameters<
   const Template extends string,
   const Values extends PathParametersFor<Template>,
@@ -110,25 +131,6 @@ export function withPathParameters<
   parameters: Parameters,
   options: Options
 ): Result.Result<string, WithPathParametersError<Options>>;
-/**
- * Fills the placeholders of a path template. Each value is encoded, so it stays inside its segment.
- *
- * A value that makes a segment `.` or `..`, or that adds a host or a scheme, fails with
- * `PathTraversal`, because a browser would leave the path of the template. The other errors depend
- * on the options.
- *
- * @example
- *
- * ```js
- * withPathParameters("/users/{id}", { id: "a/b" }); // Result.succeed("/users/a%2Fb")
- * withPathParameters("/users/{id}/posts", { id: ".." }); // fails with PathTraversal
- *
- * withPathParameters("/users/:id:", { id: 1 }, { delimiters: [":", ":"] });
- * // fails with InvalidDelimiters, because both are the same
- * ```
- *
- * @group paths
- */
 export function withPathParameters(
   template: string,
   parameters: Parameters,

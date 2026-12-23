@@ -64,6 +64,7 @@ export const base: OxlintConfig = {
     "vitest/prefer-to-be-truthy": "off",
     "vitest/require-test-timeout": "off",
     "arrow-body-style": ["error", "as-needed"],
+    "no-inline-comments": ["error", { ignorePattern: "@__PURE__" }],
     "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
     "import/no-cycle": [
       "error",

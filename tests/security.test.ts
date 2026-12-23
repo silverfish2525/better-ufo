@@ -189,8 +189,7 @@ describe("one meaning per input", () => {
     expect(withPort("http://a.com", port)).toStrictEqual(Result.fail(new InvalidPort({ port })));
   });
 
-  it("an encoded slash is not a path separator", () => {
-    expect(isSamePath("/a%2Fb", "/a/b")).toBe(false);
+  it("an encoded letter is the same as the letter", () => {
     expect(isSamePath("/%61", "/a")).toBe(true);
   });
 

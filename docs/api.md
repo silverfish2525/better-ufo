@@ -4,7 +4,7 @@ Functions that cannot fail return plain values. `withPort`, `withPathParameters`
 
 `withBase`, `withoutBase`, `withQuery`, `filterQuery`, `withFragment`, `withHost`, `withPort` and `withProtocol` also work in `pipe`: leave out the first argument, as in `pipe(url, withHost("a.com"))`.
 
-<!-- automd:jsdocs src=../src group=parsing -->
+<!-- functions parsing -->
 
 ## Parsing
 
@@ -18,7 +18,7 @@ Splits and decodes `username:password`.
 parseAuth("user:p%40ss"); // { username: "user", password: "p@ss" }
 ```
 
-### `parseFilename(input)`
+### `parseFilename(input, options?)`
 
 The last segment of the path. With `{ strict: true }` it must have an extension.
 
@@ -51,7 +51,7 @@ parsePath("/foo?test=123#token");
 // { pathname: "/foo", search: "?test=123", hash: "#token" }
 ```
 
-### `parseURL(input, defaultProto)`
+### `parseURL(input?, defaultProto?)`
 
 Parses any URL: absolute, `//host/path`, relative or opaque. It never fails.
 
@@ -74,7 +74,7 @@ parseURL("foo.com/foo").host; // Option.none(), because this is a relative path
 parseURL("foo.com/foo", "https://").host; // Option.some("foo.com")
 ```
 
-### `stringifyParsedURL()`
+### `stringifyParsedURL(parsed)`
 
 Writes a parsed URL as text. Missing parts are left out.
 
@@ -100,9 +100,9 @@ toURL("/users?page=1", "https://api.com"); // succeeds with https://api.com/user
 toURL("/users"); // fails with IllegalArgumentError
 ```
 
-<!-- /automd -->
+<!-- /functions -->
 
-<!-- automd:jsdocs src=../src group=urls -->
+<!-- functions urls -->
 
 ## Urls
 
@@ -116,7 +116,7 @@ Gives every spelling of a URL the same text: lower-case protocol and host, Punyc
 normalizeURL("HTTP://Foo.com/a b?q=1 2#x y"); // "http://foo.com/a%20b?q=1+2#x%20y"
 ```
 
-### `resolveURL(base)`
+### `resolveURL(base, ...inputs)`
 
 Appends paths to a URL that can have a query and fragment. Queries are merged, and the last fragment wins. The host of the base never changes.
 
@@ -127,9 +127,9 @@ resolveURL("http://foo.com/foo?a=1#top", "bar", "baz?b=2");
 // "http://foo.com/foo/bar/baz?a=1&b=2#top"
 ```
 
-<!-- /automd -->
+<!-- /functions -->
 
-<!-- automd:jsdocs src=../src group=paths -->
+<!-- functions paths -->
 
 ## Paths
 
@@ -144,7 +144,7 @@ cleanDoubleSlashes("//foo//bar//"); // "/foo/bar/"
 cleanDoubleSlashes("http://a.com//proxy//http://b.com//"); // "http://a.com/proxy/http://b.com/"
 ```
 
-### `joinRelativeURL()`
+### `joinRelativeURL(base, ...input)`
 
 Joins paths and follows `./` and `../`. An absolute base keeps its host and its first `/`, however many `..` follow.
 
@@ -155,7 +155,7 @@ joinRelativeURL("/a", "../b", "./c"); // "/b/c"
 joinRelativeURL("https://a.com/x", "../../../b"); // "https://a.com/b"
 ```
 
-### `joinURL(base)`
+### `joinURL(base, ...input)`
 
 Joins text with exactly one slash between the parts. It joins text only: use `resolveURL` when the base has a query, and `joinRelativeURL` to follow `..`.
 
@@ -168,7 +168,7 @@ joinURL("https://a.com/", "/b", "./c"); // "https://a.com/b/c"
 joinURL("/", "//evil.com"); // "/evil.com"
 ```
 
-### `withBase(inputOrBase, baseOrOptions?, options?)`
+### `withBase(input, base, options?)`
 
 Puts a base before a path, unless it is already there. An absolute URL stays as it is.
 
@@ -182,7 +182,7 @@ withBase("/foo/bar", "/baz"); // "/baz/foo/bar"
 withBase("//evil.com/x", "/"); // "/evil.com/x"
 ```
 
-### `withoutBase()`
+### `withoutBase(input, base)`
 
 Removes a base from a path. A path without that base stays as it is.
 
@@ -193,7 +193,7 @@ withoutBase("/foo/bar", "/foo"); // "/bar"
 withoutBase("/foobar", "/foo"); // "/foobar"
 ```
 
-### `withPathParameters(template, parameters)`
+### `withPathParameters(template, parameters, options)`
 
 Fills the placeholders of a path template. Each value is encoded, so it stays inside its segment.
 
@@ -209,9 +209,9 @@ withPathParameters("/users/:id:", { id: 1 }, { delimiters: [":", ":"] });
 // fails with InvalidDelimiters, because both are the same
 ```
 
-<!-- /automd -->
+<!-- /functions -->
 
-<!-- automd:jsdocs src=../src group=slashes -->
+<!-- functions slashes -->
 
 ## Slashes
 
@@ -225,7 +225,7 @@ Checks for a slash at the start.
 hasLeadingSlash("/foo"); // true
 ```
 
-### `hasTrailingSlash(input, respectQueryAndFragment)`
+### `hasTrailingSlash(input, respectQueryAndFragment?)`
 
 Checks for a slash at the end. With `true` as the second argument it looks at the end of the path, before the query and fragment.
 
@@ -256,7 +256,7 @@ Removes one slash from the start. An empty result becomes `/`.
 withoutLeadingSlash("/foo"); // "foo"
 ```
 
-### `withoutTrailingSlash(input, respectQueryAndFragment)`
+### `withoutTrailingSlash(input, respectQueryAndFragment?)`
 
 Removes one slash from the end. An empty result becomes `/`.
 
@@ -267,7 +267,7 @@ withoutTrailingSlash("/foo/"); // "/foo"
 withoutTrailingSlash("/foo/?a=1", true); // "/foo?a=1"
 ```
 
-### `withTrailingSlash(input, respectQueryAndFragment)`
+### `withTrailingSlash(input, respectQueryAndFragment?)`
 
 Makes sure there is a slash at the end. With `true` as the second argument the slash goes to the end of the path; a fragment alone, such as `#top`, has no path and stays.
 
@@ -278,9 +278,9 @@ withTrailingSlash("/foo"); // "/foo/"
 withTrailingSlash("/foo?a=1", true); // "/foo/?a=1"
 ```
 
-<!-- /automd -->
+<!-- /functions -->
 
-<!-- automd:jsdocs src=../src group=query -->
+<!-- functions query -->
 
 ## Query
 
@@ -295,7 +295,7 @@ encodeQueryItem("message", "Hello World"); // "message=Hello+World"
 encodeQueryItem("tag", ["a", "b"]); // "tag=a&tag=b"
 ```
 
-### `filterQuery()`
+### `filterQuery(input, predicate)`
 
 Keeps only the query parameters for which the predicate returns `true`.
 
@@ -347,7 +347,7 @@ Removes the query. The path and fragment stay.
 withoutQuery("https://a.com/b?x=1#h"); // "https://a.com/b#h"
 ```
 
-### `withQuery()`
+### `withQuery(input, query)`
 
 Adds or replaces query parameters. `undefined` removes one.
 
@@ -358,13 +358,13 @@ withQuery("/foo?page=1", { token: "secret" }); // "/foo?page=1&token=secret"
 withQuery("/foo?page=1", { page: undefined }); // "/foo"
 ```
 
-<!-- /automd -->
+<!-- /functions -->
 
-<!-- automd:jsdocs src=../src group=fragment -->
+<!-- functions fragment -->
 
 ## Fragment
 
-### `withFragment()`
+### `withFragment(input, hash)`
 
 Adds or replaces the fragment. It is encoded, and its `#` is optional.
 
@@ -385,13 +385,13 @@ Removes the fragment.
 withoutFragment("http://example.com/foo?q=123#bar"); // "http://example.com/foo?q=123"
 ```
 
-<!-- /automd -->
+<!-- /functions -->
 
-<!-- automd:jsdocs src=../src group=host -->
+<!-- functions host -->
 
 ## Host
 
-### `withHost()`
+### `withHost(input, host)`
 
 Replaces the host and port of a URL that has a host. Everything else stays.
 
@@ -434,7 +434,7 @@ Removes the port.
 withoutPort("http://example.com:8080/x"); // "http://example.com/x"
 ```
 
-### `withPort()`
+### `withPort(input, port)`
 
 Adds or replaces the port of a URL that has a host. A port that is not an integer from 1 to 65535 fails with `InvalidPort`.
 
@@ -445,13 +445,13 @@ withPort("http://example.com/x", 8080); // Result.succeed("http://example.com:80
 withPort("http://example.com/x", 0); // Result.fail(new InvalidPort({ port: 0 }))
 ```
 
-<!-- /automd -->
+<!-- /functions -->
 
-<!-- automd:jsdocs src=../src group=protocol -->
+<!-- functions protocol -->
 
 ## Protocol
 
-### `hasProtocol(input)`
+### `hasProtocol(input, options?)`
 
 Checks for a protocol.
 
@@ -517,7 +517,7 @@ Removes the protocol and its slashes. The result starts with the host, so it is 
 withoutProtocol("http://example.com"); // "example.com"
 ```
 
-### `withProtocol()`
+### `withProtocol(input, protocol)`
 
 Adds or replaces the protocol. Write it with its slashes. The input must start with a host: in `https:///path` a browser reads `path` as the host.
 
@@ -528,9 +528,9 @@ withProtocol("http://example.com", "ftp://"); // "ftp://example.com"
 withProtocol("localhost:3000", "http://"); // "http://localhost:3000"
 ```
 
-<!-- /automd -->
+<!-- /functions -->
 
-<!-- automd:jsdocs src=../src group=checks -->
+<!-- functions checks -->
 
 ## Checks
 
@@ -544,7 +544,7 @@ Checks for an empty URL or `/`.
 isEmptyURL("/"); // true
 ```
 
-### `isEqual(a, b, options)`
+### `isEqual(a, b, options?)`
 
 Checks if two URLs mean the same. Differences in encoding and in the slashes around the path do not count, unless an option makes them count.
 
@@ -590,9 +590,9 @@ isSamePath("/foo", "/foo/"); // true
 isSamePath("/foo", "foo"); // false
 ```
 
-<!-- /automd -->
+<!-- /functions -->
 
-<!-- automd:jsdocs src=../src group=encoding -->
+<!-- functions encoding -->
 
 ## Encoding
 
@@ -713,7 +713,7 @@ encodeQueryValue("a b&c"); // "a+b%26c"
 encodeQueryValue({ a: 1 }); // "%7B%22a%22%3A1%7D"
 ```
 
-<!-- /automd -->
+<!-- /functions -->
 
 ## Schemas
 

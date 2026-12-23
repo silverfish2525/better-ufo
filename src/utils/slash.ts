@@ -13,14 +13,6 @@ import type {
 const splitPath = (input: string, respectQueryAndFragment: boolean) =>
   respectQueryAndFragment ? Split.splitAt(input, /[?#]/u) : ([input, ""] as const);
 
-export function hasTrailingSlash<
-  const S extends string,
-  const RespectQueryAndFragment extends boolean = false,
->(
-  input: S,
-  respectQueryAndFragment?: RespectQueryAndFragment
-): HasTrailingSlashResult<S, RespectQueryAndFragment>;
-export function hasTrailingSlash(input?: string, respectQueryAndFragment?: boolean): boolean;
 /**
  * Checks for a slash at the end. With `true` as the second argument it looks at the end of the path,
  * before the query and fragment.
@@ -34,18 +26,18 @@ export function hasTrailingSlash(input?: string, respectQueryAndFragment?: boole
  *
  * @group slashes
  */
-export function hasTrailingSlash(input = "", respectQueryAndFragment = false): boolean {
-  return splitPath(input, respectQueryAndFragment)[0].endsWith("/");
-}
-
-export function withoutTrailingSlash<
+export function hasTrailingSlash<
   const S extends string,
   const RespectQueryAndFragment extends boolean = false,
 >(
   input: S,
   respectQueryAndFragment?: RespectQueryAndFragment
-): WithoutTrailingSlashResult<S, RespectQueryAndFragment>;
-export function withoutTrailingSlash(input?: string, respectQueryAndFragment?: boolean): string;
+): HasTrailingSlashResult<S, RespectQueryAndFragment>;
+export function hasTrailingSlash(input?: string, respectQueryAndFragment?: boolean): boolean;
+export function hasTrailingSlash(input = "", respectQueryAndFragment = false): boolean {
+  return splitPath(input, respectQueryAndFragment)[0].endsWith("/");
+}
+
 /**
  * Removes one slash from the end. An empty result becomes `/`.
  *
@@ -58,6 +50,14 @@ export function withoutTrailingSlash(input?: string, respectQueryAndFragment?: b
  *
  * @group slashes
  */
+export function withoutTrailingSlash<
+  const S extends string,
+  const RespectQueryAndFragment extends boolean = false,
+>(
+  input: S,
+  respectQueryAndFragment?: RespectQueryAndFragment
+): WithoutTrailingSlashResult<S, RespectQueryAndFragment>;
+export function withoutTrailingSlash(input?: string, respectQueryAndFragment?: boolean): string;
 export function withoutTrailingSlash(input = "", respectQueryAndFragment = false): string {
   const [path, suffix] = splitPath(input, respectQueryAndFragment);
 
@@ -68,14 +68,6 @@ export function withoutTrailingSlash(input = "", respectQueryAndFragment = false
   return path.replace(/\/$/u, "") + suffix;
 }
 
-export function withTrailingSlash<
-  const S extends string,
-  const RespectQueryAndFragment extends boolean = false,
->(
-  input: S,
-  respectQueryAndFragment?: RespectQueryAndFragment
-): WithTrailingSlashResult<S, RespectQueryAndFragment>;
-export function withTrailingSlash(input?: string, respectQueryAndFragment?: boolean): string;
 /**
  * Makes sure there is a slash at the end. With `true` as the second argument the slash goes to the
  * end of the path; a fragment alone, such as `#top`, has no path and stays.
@@ -89,6 +81,14 @@ export function withTrailingSlash(input?: string, respectQueryAndFragment?: bool
  *
  * @group slashes
  */
+export function withTrailingSlash<
+  const S extends string,
+  const RespectQueryAndFragment extends boolean = false,
+>(
+  input: S,
+  respectQueryAndFragment?: RespectQueryAndFragment
+): WithTrailingSlashResult<S, RespectQueryAndFragment>;
+export function withTrailingSlash(input?: string, respectQueryAndFragment?: boolean): string;
 export function withTrailingSlash(input = "", respectQueryAndFragment = false): string {
   const [path, suffix] = splitPath(input, respectQueryAndFragment);
 
@@ -97,8 +97,6 @@ export function withTrailingSlash(input = "", respectQueryAndFragment = false): 
     : `${path}/${suffix}`;
 }
 
-export function hasLeadingSlash<const S extends string>(input: S): HasLeadingSlash<S>;
-export function hasLeadingSlash(input?: string): boolean;
 /**
  * Checks for a slash at the start.
  *
@@ -110,14 +108,12 @@ export function hasLeadingSlash(input?: string): boolean;
  *
  * @group slashes
  */
+export function hasLeadingSlash<const S extends string>(input: S): HasLeadingSlash<S>;
+export function hasLeadingSlash(input?: string): boolean;
 export function hasLeadingSlash(input = ""): boolean {
   return input.startsWith("/");
 }
 
-export function withoutLeadingSlash<const S extends string>(
-  input: S
-): Refine<S, WithoutLeadingSlash<S>>;
-export function withoutLeadingSlash(input?: string): string;
 /**
  * Removes one slash from the start. An empty result becomes `/`.
  *
@@ -129,12 +125,14 @@ export function withoutLeadingSlash(input?: string): string;
  *
  * @group slashes
  */
+export function withoutLeadingSlash<const S extends string>(
+  input: S
+): Refine<S, WithoutLeadingSlash<S>>;
+export function withoutLeadingSlash(input?: string): string;
 export function withoutLeadingSlash(input = ""): string {
   return input.replace(/^\//u, "") || "/";
 }
 
-export function withLeadingSlash<const S extends string>(input: S): Refine<S, WithLeadingSlash<S>>;
-export function withLeadingSlash(input?: string): string;
 /**
  * Makes sure there is a slash at the start. `\evil.com` becomes `/evil.com`, because browsers read
  * `/\evil.com` as a host.
@@ -147,6 +145,8 @@ export function withLeadingSlash(input?: string): string;
  *
  * @group slashes
  */
+export function withLeadingSlash<const S extends string>(input: S): Refine<S, WithLeadingSlash<S>>;
+export function withLeadingSlash(input?: string): string;
 export function withLeadingSlash(input = ""): string {
   return hasLeadingSlash(input) ? input : Split.collapseLeadingSlashes(`/${input}`);
 }

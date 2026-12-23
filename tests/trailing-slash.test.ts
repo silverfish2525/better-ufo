@@ -52,10 +52,6 @@ describe("withTrailingSlash, queryParams: true", () => {
   it.each(tests)("$input", (t) => {
     expect(withTrailingSlash(t.input, true)).toBe(t.out);
   });
-
-  it("falsy value", () => {
-    expect(withTrailingSlash()).toBe("/");
-  });
 });
 
 describe("withoutTrailingSlash, queryParams: false", () => {
@@ -103,9 +99,5 @@ describe("withoutTrailingSlash, queryParams: true", () => {
 
   it.each(tests)("$input", (t) => {
     expect(withoutTrailingSlash(t.input, true)).toBe(t.out);
-  });
-
-  it("falsy value", () => {
-    expect(withoutTrailingSlash()).toBe("/");
   });
 });

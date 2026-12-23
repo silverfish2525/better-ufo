@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import * as Schema from "effect/Schema";
 
 /**
  * The three parts of a path: `pathname`, `search` with its `?`, and `hash` with its `#`.

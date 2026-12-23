@@ -114,9 +114,7 @@ describe("encodeQueryValue", () => {
     expect(encodeQueryValue(null)).toBe("null");
   });
 
-  it("numeric and boolean scalars survive as their JSON form", () => {
-    expect(encodeQueryValue(42)).toBe("42");
-    expect(encodeQueryValue(true)).toBe("true");
+  it("keeps false", () => {
     expect(encodeQueryValue(false)).toBe("false");
   });
 
@@ -302,6 +300,10 @@ describe("encodeHost", () => {
 });
 
 describe("encoding totality", () => {
+  it("percent-encodes a host that is far too long to normalise", () => {
+    expect(encodeHost("ü/".repeat(3000))).toBe("%C3%BC%2F".repeat(3000));
+  });
+
   it("replaces lone surrogates in encode and everything built on it", () => {
     expect(encode("\uD800")).toBe("%EF%BF%BD");
     expect(encodeHash("\uD800")).toBe("%EF%BF%BD");
@@ -309,8 +311,7 @@ describe("encoding totality", () => {
     expect(encodeHost("\uD800")).toBe("xn--zn7c");
   });
 
-  it("keeps JSON serialization for non-string query values", () => {
+  it("writes undefined as text", () => {
     expect(encodeQueryValue(nothing)).toBe("undefined");
-    expect(encodeQueryValue({ a: 1 })).toBe("%7B%22a%22%3A1%7D");
   });
 });

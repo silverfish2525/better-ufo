@@ -26,15 +26,6 @@ export interface JoinURLOptions {
   allowProtocolRelative?: boolean;
 }
 
-export function hasProtocol<
-  const S extends string,
-  const AcceptRelative extends boolean = false,
-  const Strict extends boolean = false,
->(
-  input: S,
-  options?: { acceptRelative?: AcceptRelative; strict?: Strict }
-): HasProtocolResult<S, AcceptRelative, Strict>;
-export function hasProtocol(input: string, options?: HasProtocolOptions): boolean;
 /**
  * Checks for a protocol.
  *
@@ -49,6 +40,15 @@ export function hasProtocol(input: string, options?: HasProtocolOptions): boolea
  *
  * @group protocol
  */
+export function hasProtocol<
+  const S extends string,
+  const AcceptRelative extends boolean = false,
+  const Strict extends boolean = false,
+>(
+  input: S,
+  options?: { acceptRelative?: AcceptRelative; strict?: Strict }
+): HasProtocolResult<S, AcceptRelative, Strict>;
+export function hasProtocol(input: string, options?: HasProtocolOptions): boolean;
 export function hasProtocol(
   input: string,
   { acceptRelative = false, strict = false }: HasProtocolOptions = {}
@@ -63,8 +63,6 @@ export function hasProtocol(
   return scheme !== "" || (acceptRelative && Split.countAuthoritySlashes("", text) > 0);
 }
 
-export function isScriptProtocol<const S extends string>(input: S): IsScriptProtocol<S>;
-export function isScriptProtocol(input?: string): boolean;
 /**
  * Checks for a protocol that can run code: `javascript:`, `data:`, `blob:` or `vbscript:`. It accepts
  * a protocol or a whole URL, and sees through the characters that browsers skip.
@@ -79,6 +77,8 @@ export function isScriptProtocol(input?: string): boolean;
  *
  * @group protocol
  */
+export function isScriptProtocol<const S extends string>(input: S): IsScriptProtocol<S>;
+export function isScriptProtocol(input?: string): boolean;
 export function isScriptProtocol(input = ""): boolean {
   return /^(?:blob|data|javascript|vbscript)(?::|$)/iu.test(Split.stripNoise(input));
 }
@@ -100,11 +100,6 @@ const changeProtocol = (input: string, protocol: string): string => {
 export function withProtocol<const P extends string>(
   protocol: P
 ): <const S extends string>(input: S) => Refine<S, WithProtocol<S, P>>;
-export function withProtocol<const S extends string, const P extends string>(
-  input: S,
-  protocol: P
-): Refine<S, WithProtocol<S, P>>;
-export function withProtocol(input: string, protocol: string): string;
 /**
  * Adds or replaces the protocol. Write it with its slashes. The input must start with a host: in
  * `https:///path` a browser reads `path` as the host.
@@ -118,14 +113,17 @@ export function withProtocol(input: string, protocol: string): string;
  *
  * @group protocol
  */
+export function withProtocol<const S extends string, const P extends string>(
+  input: S,
+  protocol: P
+): Refine<S, WithProtocol<S, P>>;
+export function withProtocol(input: string, protocol: string): string;
 export function withProtocol(
   ...parameters: DataLast.DataLastArguments<string>
 ): string | ((input: string) => string) {
   return DataLast.applyDataLast(parameters, changeProtocol);
 }
 
-export function withHttp<const S extends string>(input: S): Refine<S, WithProtocol<S, "http://">>;
-export function withHttp(input: string): string;
 /**
  * Adds or replaces the protocol with `http://`.
  *
@@ -137,12 +135,12 @@ export function withHttp(input: string): string;
  *
  * @group protocol
  */
+export function withHttp<const S extends string>(input: S): Refine<S, WithProtocol<S, "http://">>;
+export function withHttp(input: string): string;
 export function withHttp(input: string): string {
   return changeProtocol(input, "http://");
 }
 
-export function withHttps<const S extends string>(input: S): Refine<S, WithProtocol<S, "https://">>;
-export function withHttps(input: string): string;
 /**
  * Adds or replaces the protocol with `https://`.
  *
@@ -154,12 +152,12 @@ export function withHttps(input: string): string;
  *
  * @group protocol
  */
+export function withHttps<const S extends string>(input: S): Refine<S, WithProtocol<S, "https://">>;
+export function withHttps(input: string): string;
 export function withHttps(input: string): string {
   return changeProtocol(input, "https://");
 }
 
-export function withoutProtocol<const S extends string>(input: S): Refine<S, WithoutProtocol<S>>;
-export function withoutProtocol(input: string): string;
 /**
  * Removes the protocol and its slashes. The result starts with the host, so it is not a link.
  *
@@ -171,6 +169,8 @@ export function withoutProtocol(input: string): string;
  *
  * @group protocol
  */
+export function withoutProtocol<const S extends string>(input: S): Refine<S, WithoutProtocol<S>>;
+export function withoutProtocol(input: string): string;
 export function withoutProtocol(input: string): string {
   return Split.collapseLeadingSlashes(changeProtocol(input, ""));
 }
@@ -183,8 +183,6 @@ export function withoutProtocol(input: string): string {
  */
 export const SPECIAL_SCHEMES: ReadonlySet<string> = new Set([...Split.WEB_SCHEMES, "file"]);
 
-export function isSpecialScheme<const S extends string>(scheme: S): IsSpecialScheme<S>;
-export function isSpecialScheme(scheme?: string): boolean;
 /**
  * Checks if a scheme is in `SPECIAL_SCHEMES`. Its colon is optional.
  *
@@ -197,6 +195,8 @@ export function isSpecialScheme(scheme?: string): boolean;
  *
  * @group protocol
  */
+export function isSpecialScheme<const S extends string>(scheme: S): IsSpecialScheme<S>;
+export function isSpecialScheme(scheme?: string): boolean;
 export function isSpecialScheme(scheme = ""): boolean {
   return SPECIAL_SCHEMES.has(scheme.toLowerCase().replace(/:$/u, ""));
 }

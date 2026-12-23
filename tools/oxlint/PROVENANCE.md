@@ -29,9 +29,10 @@ Vendored from [joelhooks/rat-stack](https://github.com/joelhooks/rat-stack) at c
 ## effect-traits
 
 - `tools/oxlint/effect-traits/**` is copied from [devinjameson/effect-traits](https://github.com/devinjameson/effect-traits) at commit `4ca5a38` (2026-12-19), as carried by malsync-ext. Only the `effect` plugin is copied (`effect.ts`, `source.ts`, and `effect/**`); `effect-ui.ts` and its rules are omitted because this repository has no UI.
-- `.agents/traits/**` is copied unchanged from the same source at the same commit, except UI-only and malsync-specific trait files. Excluded from formatting and lint in `vite.config.ts`.
+- `.agents/traits/**` is copied unchanged from the same source at the same commit, except files about a UI, services, layers, folder barrels, `Function.dual` or malsync. Excluded from formatting and lint in `vite.config.ts`.
 - The source has no `LICENSE` file, but its README explicitly tells projects to copy and commit the rules into their repositories. The `effect` plugin rules are registered at `error`: `dispatch-unions-exhaustively`, `keep-effect-import-names`, `prefer-effect-array-helpers`, `separate-yields-from-the-return` and `use-named-combinators`.
 
 ## Not copied
 
+- The tests of the vendored rules, and the `landmines` budget baseline: nothing here runs them.
 - `oxlint-plugin-patterns.ts`, `oxlint-plugin-boundaries.ts`, `oxlint-plugin-project.ts` and `oxlint-plugin-page-dom.ts`: specific to other repositories and not part of this library.

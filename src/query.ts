@@ -1,4 +1,5 @@
-import { Array, Record } from "effect";
+import * as Array from "effect/Array";
+import * as Record from "effect/Record";
 
 import * as Split from "./_split";
 import type {
@@ -18,8 +19,6 @@ export type ParsedQuery = Record<string, string | string[]>;
 /** Keys that could reach an object's prototype when the query is merged into another object. */
 const DANGEROUS_KEYS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
 
-export function parseQuery<const S extends string>(query: S): ParseQueryResult<S>;
-export function parseQuery(query?: string): ParsedQuery;
 /**
  * Parses and decodes a query string, with or without its `?`. A repeated key gives an array.
  *
@@ -34,6 +33,8 @@ export function parseQuery(query?: string): ParsedQuery;
  *
  * @group query
  */
+export function parseQuery<const S extends string>(query: S): ParseQueryResult<S>;
+export function parseQuery(query?: string): ParsedQuery;
 export function parseQuery(query = ""): ParsedQuery {
   const parsed: ParsedQuery = {};
   Object.setPrototypeOf(parsed, null);
@@ -63,11 +64,6 @@ const isList = (value: QueryValue | readonly QueryValue[]): value is readonly Qu
 const encodePair = (key: string, value: QueryValue): string =>
   `${Encoding.encodeQueryKey(key)}=${value === null || value === undefined ? "" : Encoding.encodeQueryValue(value)}`;
 
-export function encodeQueryItem<
-  const K extends string,
-  const V extends QueryValue | readonly QueryValue[],
->(key: K, value: V): StringifyQueryItem<K, V>;
-export function encodeQueryItem(key: string, value: QueryValue | readonly QueryValue[]): string;
 /**
  * Encodes one key and its value. An array gives one `key=value` pair for each item, `null` gives an
  * empty value, and `undefined` gives nothing.
@@ -81,6 +77,11 @@ export function encodeQueryItem(key: string, value: QueryValue | readonly QueryV
  *
  * @group query
  */
+export function encodeQueryItem<
+  const K extends string,
+  const V extends QueryValue | readonly QueryValue[],
+>(key: K, value: V): StringifyQueryItem<K, V>;
+export function encodeQueryItem(key: string, value: QueryValue | readonly QueryValue[]): string;
 export function encodeQueryItem(key: string, value: QueryValue | readonly QueryValue[]): string {
   if (value === undefined) {
     return "";
@@ -91,8 +92,6 @@ export function encodeQueryItem(key: string, value: QueryValue | readonly QueryV
     : encodePair(key, value);
 }
 
-export function stringifyQuery<const T extends QueryObject>(query: T): StringifyQueryResult<T>;
-export function stringifyQuery(query: QueryObject): string;
 /**
  * Writes an object as a query string, without a `?`.
  *
@@ -104,6 +103,8 @@ export function stringifyQuery(query: QueryObject): string;
  *
  * @group query
  */
+export function stringifyQuery<const T extends QueryObject>(query: T): StringifyQueryResult<T>;
+export function stringifyQuery(query: QueryObject): string;
 export function stringifyQuery(query: QueryObject): string {
   return Record.toEntries(query)
     .map(([key, value]) => encodeQueryItem(key, value))

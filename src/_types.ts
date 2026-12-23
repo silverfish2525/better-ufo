@@ -4,7 +4,9 @@
  * equals the runtime value, or the type is wide. Wide is allowed, wrong is not.
  */
 
-import type { Option, Result, Types } from "effect";
+import type * as Option from "effect/Option";
+import type * as Result from "effect/Result";
+import type * as Types from "effect/Types";
 
 import type { WEB_SCHEMES } from "./_split";
 import type { InvalidDelimiters, InvalidPort, MissingPathParameter, PathTraversal } from "./errors";

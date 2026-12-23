@@ -35,6 +35,10 @@ const isNoise = (character: string): boolean => character <= " ";
 
 /** Removes what a browser removes first: tabs and newlines anywhere, controls and spaces at the ends. */
 export const stripNoise = (input: string): string => {
+  if (!/[\t\n\r]|^[\0-\u0020]|[\0-\u0020]$/u.test(input)) {
+    return input;
+  }
+
   const text = input.replaceAll(/[\t\n\r]/gu, "");
   let start = 0;
   let end = text.length;

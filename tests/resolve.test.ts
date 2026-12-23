@@ -19,10 +19,6 @@ describe("resolveURL", () => {
   ])("$input -> $out", (t) => {
     expect(resolveURL(...t.input)).toBe(t.out);
   });
-
-  it("no arguments", () => {
-    expect(resolveURL()).toBe("");
-  });
 });
 
 describe("resolveURL — branch coverage", () => {

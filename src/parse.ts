@@ -1,4 +1,5 @@
-import { Option, String } from "effect";
+import * as Option from "effect/Option";
+import * as String from "effect/String";
 
 import * as Split from "./_split";
 import type {
@@ -14,10 +15,6 @@ import * as Encoding from "./encoding";
 import type { ParsedAuth, ParsedHost, ParsedPath, ParsedURL } from "./schema";
 import * as Protocol from "./utils/protocol";
 
-export function parsePath<const S extends string>(
-  input: S
-): Refine<S, ParsePathType<S>, ParsedPath>;
-export function parsePath(input?: string): ParsedPath;
 /**
  * Splits text at its `?` and `#`. The parts are not decoded.
  *
@@ -30,6 +27,10 @@ export function parsePath(input?: string): ParsedPath;
  *
  * @group parsing
  */
+export function parsePath<const S extends string>(
+  input: S
+): Refine<S, ParsePathType<S>, ParsedPath>;
+export function parsePath(input?: string): ParsedPath;
 export function parsePath(input = ""): ParsedPath {
   const [beforeHash, hash] = Split.splitAt(input, /#/u);
   const [pathname, search] = Split.splitAt(beforeHash, /\?/u);
@@ -47,8 +48,6 @@ const splitUserinfo = (authority: string) => {
   };
 };
 
-export function parseURL<const S extends string>(input: S): Refine<S, ParseURL<S>, ParsedURL>;
-export function parseURL(input?: string, defaultProto?: string): ParsedURL;
 /**
  * Parses any URL: absolute, `//host/path`, relative or opaque. It never fails.
  *
@@ -74,6 +73,8 @@ export function parseURL(input?: string, defaultProto?: string): ParsedURL;
  *
  * @group parsing
  */
+export function parseURL<const S extends string>(input: S): Refine<S, ParseURL<S>, ParsedURL>;
+export function parseURL(input?: string, defaultProto?: string): ParsedURL;
 export function parseURL(input = "", defaultProto = ""): ParsedURL {
   const text = Split.stripNoise(input);
   const scheme = Split.schemeOf(text);
@@ -115,9 +116,6 @@ export function parseURL(input = "", defaultProto = ""): ParsedURL {
   };
 }
 
-export function parseAuth(): { password: ""; username: "" };
-export function parseAuth<const S extends string>(input: S): ParseAuthResult<S>;
-export function parseAuth(input?: string): ParsedAuth;
 /**
  * Splits and decodes `username:password`.
  *
@@ -129,6 +127,9 @@ export function parseAuth(input?: string): ParsedAuth;
  *
  * @group parsing
  */
+export function parseAuth(): { password: ""; username: "" };
+export function parseAuth<const S extends string>(input: S): ParseAuthResult<S>;
+export function parseAuth(input?: string): ParsedAuth;
 export function parseAuth(input = ""): ParsedAuth {
   const [username, rest] = Split.splitAt(input, /:/u);
 
@@ -138,9 +139,6 @@ export function parseAuth(input = ""): ParsedAuth {
 /** A name or a bracketed IPv6 address, then an optional port. */
 const HOST_RE = /^(?<hostname>\[[^\]]*\]|[^/:]*)(?::(?<port>\d*))?$/u;
 
-export function parseHost(): { hostname: ""; port: Option.None<never> };
-export function parseHost<const S extends string>(input: S): ParseHostResult<S>;
-export function parseHost(input?: string): ParsedHost;
 /**
  * Splits a host into its name and port. An IPv6 address keeps its brackets.
  *
@@ -153,6 +151,9 @@ export function parseHost(input?: string): ParsedHost;
  *
  * @group parsing
  */
+export function parseHost(): { hostname: ""; port: Option.None<never> };
+export function parseHost<const S extends string>(input: S): ParseHostResult<S>;
+export function parseHost(input?: string): ParsedHost;
 export function parseHost(input = ""): ParsedHost {
   const { hostname = input, port = "" } = HOST_RE.exec(input)?.groups ?? {};
 
@@ -162,15 +163,11 @@ export function parseHost(input = ""): ParsedHost {
   };
 }
 
-const textOf = Option.getOrElse(() => "");
+const textOf = /* @__PURE__ */ Option.getOrElse(() => "");
 
 const withPrefix = (text: string, prefix: string): string =>
   text === "" || text.startsWith(prefix) ? text : prefix + text;
 
-export function stringifyParsedURL<const P extends Partial<ParsedURL>>(
-  parsed: P
-): StringifyParsedURLResult<P>;
-export function stringifyParsedURL(parsed: Partial<ParsedURL>): string;
 /**
  * Writes a parsed URL as text. Missing parts are left out.
  *
@@ -188,6 +185,10 @@ export function stringifyParsedURL(parsed: Partial<ParsedURL>): string;
  *
  * @group parsing
  */
+export function stringifyParsedURL<const P extends Partial<ParsedURL>>(
+  parsed: P
+): StringifyParsedURLResult<P>;
+export function stringifyParsedURL(parsed: Partial<ParsedURL>): string;
 export function stringifyParsedURL({
   auth: maybeAuth = Option.none(),
   hash = "",
@@ -219,14 +220,6 @@ export function stringifyParsedURL({
   return protocol + path + suffix;
 }
 
-export function parseFilename<const S extends string, const Strict extends boolean = false>(
-  input: S,
-  options?: { strict?: Strict }
-): Refine<S, ParseFilename<S, Strict>, Option.Option<string>>;
-export function parseFilename(
-  input?: string,
-  options?: { strict?: boolean }
-): Option.Option<string>;
 /**
  * The last segment of the path. With `{ strict: true }` it must have an extension.
  *
@@ -239,6 +232,14 @@ export function parseFilename(
  *
  * @group parsing
  */
+export function parseFilename<const S extends string, const Strict extends boolean = false>(
+  input: S,
+  options?: { strict?: Strict }
+): Refine<S, ParseFilename<S, Strict>, Option.Option<string>>;
+export function parseFilename(
+  input?: string,
+  options?: { strict?: boolean }
+): Option.Option<string>;
 export function parseFilename(
   input = "",
   { strict = false }: { strict?: boolean } = {}

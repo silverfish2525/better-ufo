@@ -50,6 +50,8 @@ describe("normalizeURL", () => {
       out: "http://localhost/abc/deg%2F%3F%26?email=some+v1%40email.com&foo=bar",
     },
     { input: "http://localhost:3000", out: "http://localhost:3000" },
+    { input: "http://münchen:8080/", out: "http://xn--mnchen-3ya:8080/" },
+    { input: "http://user@%C3%BC:80/a", out: "http://user@xn--tda:80/a" },
     {
       input: "http://my_email%40gmail.com:password@www.my_site.com",
       out: "http://my_email%40gmail.com:password@www.my_site.com",

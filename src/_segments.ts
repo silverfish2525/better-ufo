@@ -5,7 +5,9 @@ const DOT_SEGMENT_RE = /^(?:\.|%2e){1,2}$/iu;
 
 /** `%2e%2e` keeps its encoding: decoding it would create a `..` that the input did not have. */
 const normalizeSegment = (segment: string): string =>
-  DOT_SEGMENT_RE.test(segment) ? segment : Encoding.encodeParam(Encoding.decode(segment));
+  /^[\w.~-]*$/u.test(segment) || DOT_SEGMENT_RE.test(segment)
+    ? segment
+    : Encoding.encodeParam(Encoding.decode(segment));
 
 /**
  * Gives every spelling of a path the same encoding. It works on one segment at a time, so a `/` is

@@ -87,7 +87,24 @@ export default defineConfig({
         },
       },
       {
-        // ADR 12: the package has one entry, which re-exports flat names.
+        // A build script, not library code.
+        files: ["tools/api-docs.ts"],
+        rules: {
+          "effecttsgo/node-builtin-import": "off",
+          "import/no-nodejs-modules": "off",
+          "node/no-sync": "off",
+          "vitest/require-hook": "off",
+        },
+      },
+      {
+        // `"effect"` loads every module of Effect. `"effect/Option"` loads one.
+        files: ["src/**"],
+        rules: {
+          "no-restricted-imports": ["error", { paths: ["effect"] }],
+        },
+      },
+      {
+        // ADR 0001, section 12: the package has one entry, which re-exports flat names.
         files: ["src/index.ts"],
         rules: {
           "oxc/no-barrel-file": "off",
@@ -147,9 +164,13 @@ export default defineConfig({
     dts: { generator: "tsrs" },
     exports: true,
     failOnWarn: "ci-only",
+    // The editor reads the documentation from the `.d.ts` files.
+    outputOptions: { comments: { jsdoc: false } },
     platform: "neutral",
     publint: { strict: true },
     target: "esnext",
+    // One file for each module, so that `sideEffects: false` lets a bundler drop the unused ones.
+    unbundle: true,
   },
   test: {
     coverage: {
@@ -163,6 +184,8 @@ export default defineConfig({
       },
     },
     exclude: [...configDefaults.exclude, "tools/**"],
+    // No test changes shared state, so the files can share one worker and load Effect once.
+    isolate: false,
     sequence: { shuffle: true },
   },
 });

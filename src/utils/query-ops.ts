@@ -1,4 +1,4 @@
-import { Record } from "effect";
+import * as Record from "effect/Record";
 
 import type {
   FilterQueryResult,
@@ -23,11 +23,6 @@ const changeQuery = (input: string, query: QueryObject): string =>
 export function withQuery<const Q extends QueryObject>(
   query: Q
 ): <const Input extends string>(input: Input) => WithQueryResult<Input, Q>;
-export function withQuery<const Input extends string, const Q extends QueryObject>(
-  input: Input,
-  query: Q
-): WithQueryResult<Input, Q>;
-export function withQuery(input: string, query: QueryObject): string;
 /**
  * Adds or replaces query parameters. `undefined` removes one.
  *
@@ -40,6 +35,11 @@ export function withQuery(input: string, query: QueryObject): string;
  *
  * @group query
  */
+export function withQuery<const Input extends string, const Q extends QueryObject>(
+  input: Input,
+  query: Q
+): WithQueryResult<Input, Q>;
+export function withQuery(input: string, query: QueryObject): string;
 export function withQuery(
   ...parameters: DataLast.DataLastArguments<QueryObject>
 ): string | ((input: string) => string) {
@@ -58,11 +58,6 @@ const keepQuery = (input: string, predicate: QueryPredicate): string =>
 export function filterQuery(
   predicate: QueryPredicate
 ): <const S extends string>(input: S) => FilterQueryResult<S>;
-export function filterQuery<const S extends string>(
-  input: S,
-  predicate: QueryPredicate
-): FilterQueryResult<S>;
-export function filterQuery(input: string, predicate: QueryPredicate): string;
 /**
  * Keeps only the query parameters for which the predicate returns `true`.
  *
@@ -74,14 +69,17 @@ export function filterQuery(input: string, predicate: QueryPredicate): string;
  *
  * @group query
  */
+export function filterQuery<const S extends string>(
+  input: S,
+  predicate: QueryPredicate
+): FilterQueryResult<S>;
+export function filterQuery(input: string, predicate: QueryPredicate): string;
 export function filterQuery(
   ...parameters: DataLast.DataLastArguments<QueryPredicate>
 ): string | ((input: string) => string) {
   return DataLast.applyDataLast(parameters, keepQuery);
 }
 
-export function getQuery<const S extends string>(input: S): GetQueryResult<S>;
-export function getQuery(input: string): ParsedQuery;
 /**
  * Parses the query of a URL. See `parseQuery` for the rules.
  *
@@ -93,12 +91,12 @@ export function getQuery(input: string): ParsedQuery;
  *
  * @group query
  */
+export function getQuery<const S extends string>(input: S): GetQueryResult<S>;
+export function getQuery(input: string): ParsedQuery;
 export function getQuery(input: string): ParsedQuery {
   return Query.parseQuery(Parse.parseURL(input).search);
 }
 
-export function withoutQuery<const S extends string>(input: S): Refine<S, WithoutQuery<S>>;
-export function withoutQuery(input: string): string;
 /**
  * Removes the query. The path and fragment stay.
  *
@@ -110,6 +108,8 @@ export function withoutQuery(input: string): string;
  *
  * @group query
  */
+export function withoutQuery<const S extends string>(input: S): Refine<S, WithoutQuery<S>>;
+export function withoutQuery(input: string): string;
 export function withoutQuery(input: string): string {
   const { hash, pathname } = Parse.parsePath(input);
 

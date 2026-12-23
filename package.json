@@ -56,7 +56,7 @@
   },
   "scripts": {
     "build": "vp pack",
-    "build:docs": "automd --input docs/api.md",
+    "build:docs": "node tools/api-docs.ts && vp fmt docs/api.md",
     "check": "vp check --deny-warnings",
     "dev": "vp test",
     "fix": "vp run build:docs && vp lint --fix && vp fmt",
@@ -72,7 +72,6 @@
     "@effect/vitest": "4.2.1",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
-    "automd": "0.4.3",
     "changelogen": "0.6.2",
     "effect": "4.2.1",
     "knip": "6.57.0",

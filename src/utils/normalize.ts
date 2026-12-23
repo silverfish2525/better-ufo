@@ -1,4 +1,5 @@
-import { Array, Option } from "effect";
+import * as Array from "effect/Array";
+import * as Option from "effect/Option";
 
 import * as Segments from "../_segments";
 import * as Split from "../_split";
@@ -11,8 +12,6 @@ import * as Modify from "./_modify";
 import * as Predicates from "./predicates";
 import * as Slash from "./slash";
 
-export function cleanDoubleSlashes<const S extends string>(input: S): CleanDoubleSlashes<S>;
-export function cleanDoubleSlashes(input?: string): string;
 /**
  * Collapses repeated slashes in the path. A `://` stays, and so do the query and fragment.
  *
@@ -25,6 +24,8 @@ export function cleanDoubleSlashes(input?: string): string;
  *
  * @group paths
  */
+export function cleanDoubleSlashes<const S extends string>(input: S): CleanDoubleSlashes<S>;
+export function cleanDoubleSlashes(input?: string): string;
 export function cleanDoubleSlashes(input = ""): string {
   const [path, suffix] = Split.splitAt(input, /[?#]/u);
 
@@ -40,8 +41,15 @@ export function cleanDoubleSlashes(input = ""): string {
 const ENCODED_HOST_TEXT_RE = /(?:%(?:[89a-f][\da-f]|[46][1-9a-f]|[57][\da]|3\d|2[de]))+/giu;
 
 /** An encoded delimiter stays encoded, because it would end the host or start a port. */
-const normalizeHost = (host: string): string =>
-  Encoding.encodeHost(host.replaceAll(ENCODED_HOST_TEXT_RE, (text) => Encoding.decode(text)));
+const normalizeHost = (host: string): string => {
+  // The port is not part of the name, and would end up inside its Punycode.
+  const [name, port] = Split.splitAt(host, /:\d*$/u);
+
+  return (
+    Encoding.encodeHost(name.replaceAll(ENCODED_HOST_TEXT_RE, (text) => Encoding.decode(text))) +
+    port
+  );
+};
 
 const normalizeAuthPart = (text: string): string =>
   encodeURIComponent(Encoding.decode(text).toWellFormed());
@@ -53,8 +61,6 @@ const normalizeAuth = (auth: string): string => {
   return normalizeAuthPart(username) + (rest === "" ? "" : `:${normalizeAuthPart(rest.slice(1))}`);
 };
 
-export function normalizeURL<const S extends string>(input: S): Refine<S, NormalizeURL<S>>;
-export function normalizeURL(input: string): string;
 /**
  * Gives every spelling of a URL the same text: lower-case protocol and host, Punycode, and one
  * encoding for each part. It does not resolve `..`.
@@ -67,7 +73,14 @@ export function normalizeURL(input: string): string;
  *
  * @group urls
  */
+export function normalizeURL<const S extends string>(input: S): Refine<S, NormalizeURL<S>>;
+export function normalizeURL(input: string): string;
 export function normalizeURL(input: string): string {
+  // A path of only these characters is already normal.
+  if (/^(?!\/\/)[\w./~-]*$/u.test(input)) {
+    return input;
+  }
+
   return Modify.modifyParsedURL(input, ({ auth, hash, host, pathname, protocol, search }) => ({
     auth: Option.map(auth, normalizeAuth),
     hash: Encoding.encodeHash(Encoding.decode(hash)),
@@ -105,11 +118,6 @@ const appendURL = (url: ParsedURL, segment: string): ParsedURL => {
   };
 };
 
-export function resolveURL<const Base extends string, const Inputs extends readonly string[]>(
-  base: Base,
-  ...inputs: Inputs
-): Refine<Base, ResolveURL<Base, Inputs>>;
-export function resolveURL(base?: string, ...inputs: string[]): string;
 /**
  * Appends paths to a URL that can have a query and fragment. Queries are merged, and the last
  * fragment wins. The host of the base never changes.
@@ -123,6 +131,11 @@ export function resolveURL(base?: string, ...inputs: string[]): string;
  *
  * @group urls
  */
+export function resolveURL<const Base extends string, const Inputs extends readonly string[]>(
+  base: Base,
+  ...inputs: Inputs
+): Refine<Base, ResolveURL<Base, Inputs>>;
+export function resolveURL(base?: string, ...inputs: string[]): string;
 export function resolveURL(base = "", ...inputs: string[]): string {
   const segments = inputs.filter((input) => Predicates.isNonEmptyURL(input));
 

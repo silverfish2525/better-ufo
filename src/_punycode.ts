@@ -1,4 +1,5 @@
-import { Array, Number } from "effect";
+import * as Array from "effect/Array";
+import * as Number from "effect/Number";
 
 /** Punycode (RFC 3492): writes a domain label that is not ASCII with ASCII letters only. */
 

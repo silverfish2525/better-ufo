@@ -3,8 +3,6 @@ import type { Refine, WithFragment, WithoutFragment } from "../_types";
 import * as Encoding from "../encoding";
 import * as DataLast from "./_data-last";
 
-export function withoutFragment<const S extends string>(input: S): Refine<S, WithoutFragment<S>>;
-export function withoutFragment(input: string): string;
 /**
  * Removes the fragment.
  *
@@ -16,6 +14,8 @@ export function withoutFragment(input: string): string;
  *
  * @group fragment
  */
+export function withoutFragment<const S extends string>(input: S): Refine<S, WithoutFragment<S>>;
+export function withoutFragment(input: string): string;
 export function withoutFragment(input: string): string {
   return Split.splitAt(input, /#/u)[0];
 }
@@ -29,11 +29,6 @@ const changeFragment = (input: string, hash: string): string => {
 export function withFragment<const Hash extends string>(
   hash: Hash
 ): <const Input extends string>(input: Input) => Refine<Input, WithFragment<Input, Hash>>;
-export function withFragment<const Input extends string, const Hash extends string>(
-  input: Input,
-  hash: Hash
-): Refine<Input, WithFragment<Input, Hash>>;
-export function withFragment(input: string, hash: string): string;
 /**
  * Adds or replaces the fragment. It is encoded, and its `#` is optional.
  *
@@ -46,6 +41,11 @@ export function withFragment(input: string, hash: string): string;
  *
  * @group fragment
  */
+export function withFragment<const Input extends string, const Hash extends string>(
+  input: Input,
+  hash: Hash
+): Refine<Input, WithFragment<Input, Hash>>;
+export function withFragment(input: string, hash: string): string;
 export function withFragment(
   ...parameters: DataLast.DataLastArguments<string>
 ): string | ((input: string) => string) {

@@ -1,6 +1,7 @@
-import type { Cause, Result } from "effect";
-import { Predicate } from "effect";
+import type * as Cause from "effect/Cause";
 import * as Url from "effect/http/Url";
+import * as Predicate from "effect/Predicate";
+import type * as Result from "effect/Result";
 
 import * as Parse from "./parse";
 import type { ParsedURL } from "./schema";

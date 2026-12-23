@@ -1,4 +1,4 @@
-import { Option } from "effect";
+import * as Option from "effect/Option";
 
 import * as Split from "../_split";
 import * as Parse from "../parse";

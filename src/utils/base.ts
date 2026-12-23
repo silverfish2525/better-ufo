@@ -1,4 +1,5 @@
-import { Option, Predicate } from "effect";
+import * as Option from "effect/Option";
+import * as Predicate from "effect/Predicate";
 
 import * as Split from "../_split";
 import type { WithBaseResult, WithoutBaseResult } from "../_types";
@@ -32,11 +33,6 @@ export function withBase<const Base extends string>(
   base: Base
 ): <const Input extends string>(input: Input) => WithBaseResult<Input, Base>;
 export function withBase(base: string, options: JoinURLOptions): (input: string) => string;
-export function withBase<const Input extends string, const Base extends string>(
-  input: Input,
-  base: Base
-): WithBaseResult<Input, Base>;
-export function withBase(input: string, base: string, options?: JoinURLOptions): string;
 /**
  * Puts a base before a path, unless it is already there. An absolute URL stays as it is.
  *
@@ -53,6 +49,11 @@ export function withBase(input: string, base: string, options?: JoinURLOptions):
  *
  * @group paths
  */
+export function withBase<const Input extends string, const Base extends string>(
+  input: Input,
+  base: Base
+): WithBaseResult<Input, Base>;
+export function withBase(input: string, base: string, options?: JoinURLOptions): string;
 export function withBase(
   inputOrBase: string,
   baseOrOptions?: string | JoinURLOptions,
@@ -74,11 +75,6 @@ const stripBase = (input: string, base: string): string =>
 export function withoutBase<const Base extends string>(
   base: Base
 ): <const Input extends string>(input: Input) => WithoutBaseResult<Input, Base>;
-export function withoutBase<const Input extends string, const Base extends string>(
-  input: Input,
-  base: Base
-): WithoutBaseResult<Input, Base>;
-export function withoutBase(input: string, base: string): string;
 /**
  * Removes a base from a path. A path without that base stays as it is.
  *
@@ -91,6 +87,11 @@ export function withoutBase(input: string, base: string): string;
  *
  * @group paths
  */
+export function withoutBase<const Input extends string, const Base extends string>(
+  input: Input,
+  base: Base
+): WithoutBaseResult<Input, Base>;
+export function withoutBase(input: string, base: string): string;
 export function withoutBase(
   ...parameters: DataLast.DataLastArguments<string>
 ): string | ((input: string) => string) {

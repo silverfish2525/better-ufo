@@ -1,4 +1,6 @@
-import { Array, Predicate, String } from "effect";
+import * as Array from "effect/Array";
+import * as Predicate from "effect/Predicate";
+import * as String from "effect/String";
 
 import * as Split from "../_split";
 import type { JoinRelativeURLResult, JoinURLResult } from "../_types";
@@ -11,12 +13,6 @@ import * as Slash from "./slash";
 const appendSegment = (url: string, segment: string): string =>
   url === "" ? segment : Slash.withTrailingSlash(url) + segment.replace(/^\.?\//u, "");
 
-export function joinURL<const Base extends string, const Rest extends readonly string[]>(
-  base: Base,
-  ...input: Rest
-): JoinURLResult<Base, Rest>;
-export function joinURL(base: string, ...input: string[]): string;
-export function joinURL(base: string, ...input: [...string[], JoinURLOptions]): string;
 /**
  * Joins text with exactly one slash between the parts. It joins text only: use `resolveURL` when the
  * base has a query, and `joinRelativeURL` to follow `..`.
@@ -33,6 +29,12 @@ export function joinURL(base: string, ...input: [...string[], JoinURLOptions]): 
  *
  * @group paths
  */
+export function joinURL<const Base extends string, const Rest extends readonly string[]>(
+  base: Base,
+  ...input: Rest
+): JoinURLResult<Base, Rest>;
+export function joinURL(base: string, ...input: string[]): string;
+export function joinURL(base: string, ...input: [...string[], JoinURLOptions]): string;
 export function joinURL(base: string, ...input: (string | JoinURLOptions)[]): string {
   const segments = input
     .filter(Predicate.isString)
@@ -65,11 +67,6 @@ const splitRoot = (first: string) => {
   };
 };
 
-export function joinRelativeURL<const Base extends string, const Rest extends readonly string[]>(
-  base: Base,
-  ...input: Rest
-): JoinRelativeURLResult<Base, Rest>;
-export function joinRelativeURL(...parts: string[]): string;
 /**
  * Joins paths and follows `./` and `../`. An absolute base keeps its host and its first `/`,
  * however many `..` follow.
@@ -83,6 +80,11 @@ export function joinRelativeURL(...parts: string[]): string;
  *
  * @group paths
  */
+export function joinRelativeURL<const Base extends string, const Rest extends readonly string[]>(
+  base: Base,
+  ...input: Rest
+): JoinRelativeURLResult<Base, Rest>;
+export function joinRelativeURL(...parts: string[]): string;
 export function joinRelativeURL(...parts: string[]): string {
   const [first = "", ...others] = parts.filter(String.isNonEmpty);
   const { path, root, separator } = splitRoot(first);

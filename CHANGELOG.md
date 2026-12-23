@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## v4.0.1 (2026-12-23)
+
+### v4.0.1 Fixed
+
+- `normalizeURL` keeps the port of an internationalized host. `http://münchen:8080/` became `http://xn--mnchen:8080-thb/`.
+- Editors show the documentation of every function.
+- `encodeHost` no longer takes seconds on a very long, crafted host.
+
+### v4.0.1 Performance
+
+- Bundlers can drop the code you do not import. `joinURL` adds 1.8 kB to a minified bundle, not 89 kB, and `parseURL` adds 11 kB, not 88 kB.
+- `isEqual`, `stringifyQuery`, `withQuery`, `parseQuery` and `withBase` are 1.4 to 21 times faster.
+- The package loads faster and uses less memory.
+
+[Compare changes](https://github.com/silverfish2525/better-ufo/compare/v4.0.0...v4.0.1)
+
 ## v4.0.0 (2026-12-23)
 
 better-ufo is now written for [Effect](https://effect.website) 4 ([#2](https://github.com/silverfish2525/better-ufo/pull/2)). [The migration guide](https://github.com/silverfish2525/better-ufo/blob/main/docs/migration-v4.md) lists every change and what to do.

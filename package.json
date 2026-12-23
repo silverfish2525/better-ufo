@@ -1,6 +1,6 @@
 {
   "name": "better-ufo",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "URL utilities for Effect: parse, join, normalise and edit URLs, with typed errors, exact literal types and security guards.",
   "keywords": [
     "effect",

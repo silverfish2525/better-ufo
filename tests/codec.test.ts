@@ -1,10 +1,14 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Effect, Option, Result, Schema } from "effect";
+import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
+import * as Result from "effect/Result";
+import * as Schema from "effect/Schema";
 
 import { ParsedURLFromString, parseURL, toURL } from "../src";
 
 const decode = Schema.decodeEffect(ParsedURLFromString);
 const encode = Schema.encodeEffect(ParsedURLFromString);
+const roundTrip = (input: string) => decode(input).pipe(Effect.flatMap(encode));
 
 describe("parsedURLFromString", () => {
   it.effect("round-trips a normalized URL string", () =>
@@ -30,9 +34,8 @@ describe("parsedURLFromString", () => {
 
   it.effect("keeps protocol-relative and relative spellings", () =>
     Effect.gen(function* () {
-      const written = yield* Effect.forEach(
-        ["//x.io/a", "///a", "/x?b=1#h"],
-        (input) => decode(input).pipe(Effect.flatMap(encode)),
+      const written = yield* Effect.all(
+        [roundTrip("//x.io/a"), roundTrip("///a"), roundTrip("/x?b=1#h")],
         { concurrency: 1 }
       );
 

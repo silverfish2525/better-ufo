@@ -32,7 +32,7 @@ const changeBase = (input: string, base: string, options?: JoinURLOptions): stri
 export function withBase<const Base extends string>(
   base: Base
 ): <const Input extends string>(input: Input) => WithBaseResult<Input, Base>;
-export function withBase(base: string, options: JoinURLOptions): (input: string) => string;
+export function withBase(base: string, options?: JoinURLOptions): (input: string) => string;
 /**
  * Puts a base before a path, unless it is already there. An absolute URL stays as it is.
  *
@@ -75,6 +75,7 @@ const stripBase = (input: string, base: string): string =>
 export function withoutBase<const Base extends string>(
   base: Base
 ): <const Input extends string>(input: Input) => WithoutBaseResult<Input, Base>;
+export function withoutBase(base: string): (input: string) => string;
 /**
  * Removes a base from a path. A path without that base stays as it is.
  *

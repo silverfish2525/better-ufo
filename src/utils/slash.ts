@@ -26,6 +26,7 @@ const splitPath = (input: string, respectQueryAndFragment: boolean) =>
  *
  * @group slashes
  */
+// oxlint-disable-next-line effecttsgo/missing-pipeable-signature -- `f()` returns a result, so no pipe form can take no argument.
 export function hasTrailingSlash<
   const S extends string,
   const RespectQueryAndFragment extends boolean = false,
@@ -50,6 +51,7 @@ export function hasTrailingSlash(input = "", respectQueryAndFragment = false): b
  *
  * @group slashes
  */
+// oxlint-disable-next-line effecttsgo/missing-pipeable-signature -- `f()` returns a result, so no pipe form can take no argument.
 export function withoutTrailingSlash<
   const S extends string,
   const RespectQueryAndFragment extends boolean = false,
@@ -81,6 +83,7 @@ export function withoutTrailingSlash(input = "", respectQueryAndFragment = false
  *
  * @group slashes
  */
+// oxlint-disable-next-line effecttsgo/missing-pipeable-signature -- `f()` returns a result, so no pipe form can take no argument.
 export function withTrailingSlash<
   const S extends string,
   const RespectQueryAndFragment extends boolean = false,

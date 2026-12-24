@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import * as Schema from "effect/Schema";
 
 /** Text shaped like a URL, so generated input reaches the scheme, host, query and fragment code. */
 export const UrlText = Schema.TemplateLiteral([

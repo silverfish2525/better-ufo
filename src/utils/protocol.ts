@@ -40,6 +40,7 @@ export interface JoinURLOptions {
  *
  * @group protocol
  */
+// oxlint-disable-next-line effecttsgo/missing-pipeable-signature -- `hasProtocol(undefined)` from JavaScript must not return a truthy function.
 export function hasProtocol<
   const S extends string,
   const AcceptRelative extends boolean = false,
@@ -100,6 +101,7 @@ const changeProtocol = (input: string, protocol: string): string => {
 export function withProtocol<const P extends string>(
   protocol: P
 ): <const S extends string>(input: S) => Refine<S, WithProtocol<S, P>>;
+export function withProtocol(protocol: string): (input: string) => string;
 /**
  * Adds or replaces the protocol. Write it with its slashes. The input must start with a host: in
  * `https:///path` a browser reads `path` as the host.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Option, Result } from "effect";
+import * as Option from "effect/Option";
+import * as Result from "effect/Result";
 
 import {
   InvalidPort,
@@ -186,7 +187,7 @@ describe("one meaning per input", () => {
   });
 
   it.each([" 80 ", "1e2", "0x50", "80.0", "+80", ""])("the port %j is not digits", (port) => {
-    expect(withPort("http://a.com", port)).toStrictEqual(Result.fail(new InvalidPort({ port })));
+    expect(withPort("http://a.com", port)).toStrictEqual(Result.fail(InvalidPort.make({ port })));
   });
 
   it("an encoded letter is the same as the letter", () => {

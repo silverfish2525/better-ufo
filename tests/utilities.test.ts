@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Option, Result } from "effect";
+import * as Option from "effect/Option";
+import * as Result from "effect/Result";
 
 import {
   InvalidDelimiters,
@@ -479,25 +480,29 @@ describe("withPort", () => {
   });
 
   it("rejects invalid ports — boundary values", () => {
-    expect(withPort("http://a.com/", 0)).toStrictEqual(Result.fail(new InvalidPort({ port: 0 })));
+    expect(withPort("http://a.com/", 0)).toStrictEqual(Result.fail(InvalidPort.make({ port: 0 })));
     expect(withPort("http://a.com/", 65_536)).toStrictEqual(
-      Result.fail(new InvalidPort({ port: 65_536 }))
+      Result.fail(InvalidPort.make({ port: 65_536 }))
     );
-    expect(withPort("http://a.com/", -1)).toStrictEqual(Result.fail(new InvalidPort({ port: -1 })));
+    expect(withPort("http://a.com/", -1)).toStrictEqual(
+      Result.fail(InvalidPort.make({ port: -1 }))
+    );
     expect(withPort("http://a.com/", 1.5)).toStrictEqual(
-      Result.fail(new InvalidPort({ port: 1.5 }))
+      Result.fail(InvalidPort.make({ port: 1.5 }))
     );
     expect(withPort("http://a.com/", "abc")).toStrictEqual(
-      Result.fail(new InvalidPort({ port: "abc" }))
+      Result.fail(InvalidPort.make({ port: "abc" }))
     );
   });
 
   it("rejects empty string port", () => {
-    expect(withPort("http://a.com/", "")).toStrictEqual(Result.fail(new InvalidPort({ port: "" })));
+    expect(withPort("http://a.com/", "")).toStrictEqual(
+      Result.fail(InvalidPort.make({ port: "" }))
+    );
   });
 
   it("validates the port before looking at the input", () => {
-    expect(withPort("/only/path", 0)).toStrictEqual(Result.fail(new InvalidPort({ port: 0 })));
+    expect(withPort("/only/path", 0)).toStrictEqual(Result.fail(InvalidPort.make({ port: 0 })));
   });
 
   it("no-op on opaque schemes with no authority slot", () => {
@@ -645,19 +650,19 @@ describe("withPathParameters (issue #243)", () => {
     const template = wide("/x/{missing}");
 
     expect(withPathParameters(template, {}, { onMissing: "Fail" })).toStrictEqual(
-      Result.fail(new MissingPathParameter({ parameter: "missing", template }))
+      Result.fail(MissingPathParameter.make({ parameter: "missing", template }))
     );
   });
 
   it("rejects empty delimiter entries", () => {
     expect(withPathParameters("/x/{v}", { v: "y" }, { delimiters: ["", "}"] })).toStrictEqual(
-      Result.fail(new InvalidDelimiters({ close: "}", open: "", reason: "Empty" }))
+      Result.fail(InvalidDelimiters.make({ close: "}", open: "", reason: "Empty" }))
     );
   });
 
   it("rejects delimiter entries that are equal (open === close)", () => {
     expect(withPathParameters("/x/{v}", { v: "y" }, { delimiters: ["%", "%"] })).toStrictEqual(
-      Result.fail(new InvalidDelimiters({ close: "%", open: "%", reason: "Identical" }))
+      Result.fail(InvalidDelimiters.make({ close: "%", open: "%", reason: "Identical" }))
     );
   });
 
@@ -703,7 +708,7 @@ describe("withPathParameters (issue #243)", () => {
     ["https://good.com{a}", { a: "@evil.com" }, "https://good.com@evil.com"],
   ] as const)("%s with %o cannot leave the template", (template, parameters, path) => {
     expect(withPathParameters(wide(template), parameters)).toStrictEqual(
-      Result.fail(new PathTraversal({ path, template }))
+      Result.fail(PathTraversal.make({ path, template }))
     );
   });
 

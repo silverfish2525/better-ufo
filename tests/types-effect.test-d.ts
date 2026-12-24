@@ -1,5 +1,6 @@
 import { describe, expectTypeOf, it } from "@effect/vitest";
-import type { Option, Result } from "effect";
+import type * as Option from "effect/Option";
+import type * as Result from "effect/Result";
 
 import type { InvalidPort, MissingPathParameter, PathTraversal } from "../src/errors";
 import { parseFilename, parseHost, parseURL, stringifyParsedURL } from "../src/parse";

@@ -45,6 +45,7 @@ const changeHost = (input: string, host: string): string => {
 export function withHost<const NewHost extends string>(
   host: NewHost
 ): <const Input extends string>(input: Input) => WithHostResult<Input, NewHost>;
+export function withHost(host: string): (input: string) => string;
 /**
  * Replaces the host and port of a URL that has a host. Everything else stays.
  *
@@ -112,7 +113,7 @@ const changePort = (
   port: string | number
 ): Result.Result<string, Errors.InvalidPort> =>
   Result.mapBoth(decodePort(port), {
-    onFailure: () => new Errors.InvalidPort({ port }),
+    onFailure: () => Errors.InvalidPort.make({ port }),
     onSuccess: (valid) => changeAuthority(input, (host) => `${stripPort(host)}:${valid}`),
   });
 
@@ -127,7 +128,7 @@ export function withPort<const Port extends string | number>(
  *
  * ```js
  * withPort("http://example.com/x", 8080); // Result.succeed("http://example.com:8080/x")
- * withPort("http://example.com/x", 0); // Result.fail(new InvalidPort({ port: 0 }))
+ * withPort("http://example.com/x", 0); // Result.fail(InvalidPort.make({ port: 0 }))
  * ```
  *
  * @group host

@@ -108,6 +108,7 @@ const changesRoute = (path: string, plainPath: string): boolean => {
  *
  * @group paths
  */
+// oxlint-disable-next-line effecttsgo/missing-pipeable-signature -- A pipe form does not know the template that the parameters are checked against.
 export function withPathParameters<
   const Template extends string,
   const Values extends PathParametersFor<Template>,
@@ -142,11 +143,11 @@ export function withPathParameters(
   const [open, close] = delimiters;
 
   if (open === "" || close === "") {
-    return Result.fail(new Errors.InvalidDelimiters({ close, open, reason: "Empty" }));
+    return Result.fail(Errors.InvalidDelimiters.make({ close, open, reason: "Empty" }));
   }
 
   if (open === close) {
-    return Result.fail(new Errors.InvalidDelimiters({ close, open, reason: "Identical" }));
+    return Result.fail(Errors.InvalidDelimiters.make({ close, open, reason: "Identical" }));
   }
 
   const { placeholders, rest } = scanTemplate(template, open, close);
@@ -158,7 +159,7 @@ export function withPathParameters(
   const missing = placeholders.find(({ name }) => Option.isNone(valueOf(name)));
 
   if (onMissing === "Fail" && missing !== undefined) {
-    return Result.fail(new Errors.MissingPathParameter({ parameter: missing.name, template }));
+    return Result.fail(Errors.MissingPathParameter.make({ parameter: missing.name, template }));
   }
 
   const fill = (write: (value: string | number) => string): string =>
@@ -179,6 +180,6 @@ export function withPathParameters(
     path,
     fill(() => "xx")
   )
-    ? Result.fail(new Errors.PathTraversal({ path, template }))
+    ? Result.fail(Errors.PathTraversal.make({ path, template }))
     : Result.succeed(path);
 }

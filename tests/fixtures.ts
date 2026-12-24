@@ -1,4 +1,8 @@
-import { Array, Option, Schema, String, pipe } from "effect";
+import * as Array from "effect/Array";
+import * as Function from "effect/Function";
+import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
+import * as String from "effect/String";
 
 import type { ParsedURL } from "../src";
 import toAsciiJson from "./fixture/toascii.json" with { type: "json" };
@@ -27,6 +31,6 @@ export const expectedOf = (urlCase: typeof UrlCase.Type): Omit<ParsedURL, "auth"
 const ToAsciiCase = Schema.Struct({ input: Schema.String, output: Schema.String });
 
 // Both files mix cases with comment strings and expected failures, which these schemas reject.
-export const urlCases = pipe(urlTestDataJson, Array.filter(Schema.is(UrlCase)));
+export const urlCases = Function.pipe(urlTestDataJson, Array.filter(Schema.is(UrlCase)));
 
-export const toAsciiCases = pipe(toAsciiJson, Array.filter(Schema.is(ToAsciiCase)));
+export const toAsciiCases = Function.pipe(toAsciiJson, Array.filter(Schema.is(ToAsciiCase)));

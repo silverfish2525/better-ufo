@@ -13,9 +13,6 @@ export const base: OxlintConfig = {
   plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "node", "promise", "vitest"],
   jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
   rules: {
-    "effecttsgo/missing-pipeable-signature": "off",
-    "effecttsgo/new-schema-class": "off",
-    "effecttsgo/prefer-namespace-import": "off",
     "func-names": ["error", "as-needed", { generators: "never" }],
     "id-length": "off",
     "import/exports-last": "off",

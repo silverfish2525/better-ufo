@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Effect } from "effect";
+import * as Effect from "effect/Effect";
 
 import {
   InvalidDelimiters,
@@ -11,7 +11,7 @@ import {
 
 describe("errors", () => {
   it("invalidPort carries the rejected port and a message", () => {
-    const error = new InvalidPort({ port: 0 });
+    const error = InvalidPort.make({ port: 0 });
 
     expect(error.port).toBe(0);
     expect(error.message).toBe(
@@ -20,7 +20,7 @@ describe("errors", () => {
   });
 
   it("missingPathParameter carries the parameter and template and a message", () => {
-    const error = new MissingPathParameter({ parameter: "id", template: "/u/{id}" });
+    const error = MissingPathParameter.make({ parameter: "id", template: "/u/{id}" });
 
     expect(error.parameter).toBe("id");
     expect(error.template).toBe("/u/{id}");
@@ -30,7 +30,7 @@ describe("errors", () => {
   });
 
   it("pathTraversal carries the path and template and a message", () => {
-    const error = new PathTraversal({ path: "/u/..", template: "/u/{id}" });
+    const error = PathTraversal.make({ path: "/u/..", template: "/u/{id}" });
 
     expect(error.path).toBe("/u/..");
     expect(error.template).toBe("/u/{id}");
@@ -40,7 +40,7 @@ describe("errors", () => {
   });
 
   it("invalidDelimiters carries both delimiters and the reason and a message", () => {
-    const error = new InvalidDelimiters({ close: "%", open: "%", reason: "Identical" });
+    const error = InvalidDelimiters.make({ close: "%", open: "%", reason: "Identical" });
 
     expect(error.open).toBe("%");
     expect(error.close).toBe("%");

@@ -1,4 +1,12 @@
-import { effectNative, recommended } from "@effect/tsgo/oxlint-presets";
+import {
+  antipattern,
+  correctness,
+  effectNative,
+  maintainers,
+  recommended,
+  strict,
+  style,
+} from "@effect/tsgo/oxlint-presets";
 import { defineConfig } from "vite-plus";
 import { configDefaults } from "vite-plus/test/config";
 
@@ -35,7 +43,16 @@ export default defineConfig({
     useTabs: false,
   },
   lint: {
-    extends: [base, recommended, effectNative],
+    extends: [
+      base,
+      recommended,
+      effectNative,
+      maintainers,
+      strict,
+      style,
+      correctness,
+      antipattern,
+    ],
     env: {
       builtin: true,
       es2026: true,
@@ -101,6 +118,13 @@ export default defineConfig({
         files: ["src/**"],
         rules: {
           "no-restricted-imports": ["error", { paths: ["effect"] }],
+        },
+      },
+      {
+        // Internal helpers are never piped.
+        files: ["src/_*.ts", "src/utils/_*.ts"],
+        rules: {
+          "effecttsgo/missing-pipeable-signature": "off",
         },
       },
       {

@@ -10,7 +10,7 @@ import * as Array from "effect/Array";
 const TARGET = "docs/api.md";
 
 const DOCUMENTED_RE =
-  /\/\*\*\n(?<doc>(?: \*.*\n)+?) \*\/\nexport (?:function (?=\w+[<(])|const (?=\w+ = \())(?<name>\w+)/gu;
+  /\/\*\*\n(?<doc>(?: \*.*\n)+?) \*\/\n(?:\/\/.*\n)*export (?:function (?=\w+[<(])|const (?=\w+ = \())(?<name>\w+)/gu;
 
 const SECTION_RE = /(?<open><!-- functions (?<group>\w+) -->\n)[\s\S]*?(?=<!-- \/functions -->)/gu;
 

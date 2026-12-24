@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Array, Option } from "effect";
+import * as Array from "effect/Array";
+import * as Option from "effect/Option";
 
 import {
   isScriptProtocol,

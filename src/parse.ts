@@ -73,6 +73,7 @@ const splitUserinfo = (authority: string) => {
  *
  * @group parsing
  */
+// oxlint-disable-next-line effecttsgo/missing-pipeable-signature -- One argument already means `parse this`, so a pipe form would be ambiguous.
 export function parseURL<const S extends string>(input: S): Refine<S, ParseURL<S>, ParsedURL>;
 export function parseURL(input?: string, defaultProto?: string): ParsedURL;
 export function parseURL(input = "", defaultProto = ""): ParsedURL {
@@ -232,6 +233,7 @@ export function stringifyParsedURL({
  *
  * @group parsing
  */
+// oxlint-disable-next-line effecttsgo/missing-pipeable-signature -- `f()` returns a result, so no pipe form can take no argument.
 export function parseFilename<const S extends string, const Strict extends boolean = false>(
   input: S,
   options?: { strict?: Strict }

@@ -23,6 +23,7 @@ const changeQuery = (input: string, query: QueryObject): string =>
 export function withQuery<const Q extends QueryObject>(
   query: Q
 ): <const Input extends string>(input: Input) => WithQueryResult<Input, Q>;
+export function withQuery(query: QueryObject): (input: string) => string;
 /**
  * Adds or replaces query parameters. `undefined` removes one.
  *
@@ -58,6 +59,7 @@ const keepQuery = (input: string, predicate: QueryPredicate): string =>
 export function filterQuery(
   predicate: QueryPredicate
 ): <const S extends string>(input: S) => FilterQueryResult<S>;
+export function filterQuery(predicate: QueryPredicate): (input: string) => string;
 /**
  * Keeps only the query parameters for which the predicate returns `true`.
  *

@@ -1,4 +1,7 @@
+import * as Predicate from "effect/Predicate";
+
 import type { IsEqualResult, NoOptions } from "../_types";
+import * as DataLast from "./_data-last";
 import * as Normalize from "./normalize";
 import * as Slash from "./slash";
 
@@ -21,6 +24,16 @@ const canonical = (url: string, options: CompareURLOptions): string => {
   return options.leadingSlash === true ? trailing : Slash.withLeadingSlash(trailing);
 };
 
+const equalURLs = (a: string, b: string, options: CompareURLOptions = {}): boolean =>
+  a === b || canonical(a, options) === canonical(b, options);
+
+const samePath = (a: string, b: string): boolean => equalURLs(a, b, { leadingSlash: true });
+
+export function isEqual<
+  const B extends string,
+  const Options extends CompareURLOptions = NoOptions,
+>(b: B, options?: Options): <const A extends string>(a: A) => IsEqualResult<A, B, Options>;
+export function isEqual(b: string, options?: CompareURLOptions): (a: string) => boolean;
 /**
  * Checks if two URLs mean the same. Differences in encoding and in the slashes around the path do
  * not count, unless an option makes them count.
@@ -43,10 +56,20 @@ export function isEqual<
   const Options extends CompareURLOptions = NoOptions,
 >(a: A, b: B, options?: Options): IsEqualResult<A, B, Options>;
 export function isEqual(a: string, b: string, options?: CompareURLOptions): boolean;
-export function isEqual(a: string, b: string, options: CompareURLOptions = {}): boolean {
-  return a === b || canonical(a, options) === canonical(b, options);
+export function isEqual(
+  aOrB: string,
+  bOrOptions?: string | CompareURLOptions,
+  options?: CompareURLOptions
+): boolean | ((a: string) => boolean) {
+  return Predicate.isString(bOrOptions)
+    ? equalURLs(aOrB, bOrOptions, options)
+    : (a) => equalURLs(a, aOrB, bOrOptions);
 }
 
+export function isSamePath<const B extends string>(
+  b: B
+): <const A extends string>(a: A) => IsEqualResult<A, B, { leadingSlash: true }>;
+export function isSamePath(b: string): (a: string) => boolean;
 /**
  * `isEqual`, with a leading slash that counts.
  *
@@ -64,6 +87,8 @@ export function isSamePath<const A extends string, const B extends string>(
   b: B
 ): IsEqualResult<A, B, { leadingSlash: true }>;
 export function isSamePath(a: string, b: string): boolean;
-export function isSamePath(a: string, b: string): boolean {
-  return isEqual(a, b, { leadingSlash: true });
+export function isSamePath(
+  ...parameters: DataLast.DataLastArguments<string>
+): boolean | ((a: string) => boolean) {
+  return DataLast.applyDataLast(parameters, samePath);
 }

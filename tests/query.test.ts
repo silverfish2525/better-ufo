@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Record } from "effect";
+import * as Record from "effect/Record";
 
 import {
   encodeQueryItem,

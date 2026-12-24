@@ -1,5 +1,9 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Option, Record, Result, Schema, pipe } from "effect";
+import * as Function from "effect/Function";
+import * as Option from "effect/Option";
+import * as Record from "effect/Record";
+import * as Result from "effect/Result";
+import * as Schema from "effect/Schema";
 
 import {
   InvalidPort,
@@ -57,7 +61,7 @@ describe("ports", () => {
   });
 
   it.prop("any other integer is refused", [NotAPort], ([port]) => {
-    expect(withPort("http://a.com", port)).toStrictEqual(Result.fail(new InvalidPort({ port })));
+    expect(withPort("http://a.com", port)).toStrictEqual(Result.fail(InvalidPort.make({ port })));
   });
 });
 
@@ -172,14 +176,14 @@ describe("withPathParameters", () => {
 
 describe("the data-last form equals the data-first form", () => {
   it.prop("for every function that has both", [UrlText], ([url]) => {
-    expect(pipe(url, withBase("/b"))).toBe(withBase(url, "/b"));
-    expect(pipe(url, withoutBase("/b"))).toBe(withoutBase(url, "/b"));
-    expect(pipe(url, withQuery({ b: "1" }))).toBe(withQuery(url, { b: "1" }));
-    expect(pipe(url, filterQuery(keep))).toBe(filterQuery(url, keep));
-    expect(pipe(url, withFragment("f"))).toBe(withFragment(url, "f"));
-    expect(pipe(url, withHost("h"))).toBe(withHost(url, "h"));
-    expect(pipe(url, withProtocol("ftp://"))).toBe(withProtocol(url, "ftp://"));
-    expect(pipe(url, withPort(80))).toStrictEqual(withPort(url, 80));
+    expect(Function.pipe(url, withBase("/b"))).toBe(withBase(url, "/b"));
+    expect(Function.pipe(url, withoutBase("/b"))).toBe(withoutBase(url, "/b"));
+    expect(Function.pipe(url, withQuery({ b: "1" }))).toBe(withQuery(url, { b: "1" }));
+    expect(Function.pipe(url, filterQuery(keep))).toBe(filterQuery(url, keep));
+    expect(Function.pipe(url, withFragment("f"))).toBe(withFragment(url, "f"));
+    expect(Function.pipe(url, withHost("h"))).toBe(withHost(url, "h"));
+    expect(Function.pipe(url, withProtocol("ftp://"))).toBe(withProtocol(url, "ftp://"));
+    expect(Function.pipe(url, withPort(80))).toStrictEqual(withPort(url, 80));
   });
 });
 

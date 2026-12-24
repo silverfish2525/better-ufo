@@ -18,6 +18,7 @@ import type { ParsedURL } from "./schema";
  *
  * @group parsing
  */
+// oxlint-disable-next-line effecttsgo/missing-pipeable-signature -- One argument already means `parse this`, so a pipe form would be ambiguous.
 export const toURL = (
   input: string | ParsedURL,
   base?: string | URL

@@ -442,7 +442,7 @@ Adds or replaces the port of a URL that has a host. A port that is not an intege
 
 ```js
 withPort("http://example.com/x", 8080); // Result.succeed("http://example.com:8080/x")
-withPort("http://example.com/x", 0); // Result.fail(new InvalidPort({ port: 0 }))
+withPort("http://example.com/x", 0); // Result.fail(InvalidPort.make({ port: 0 }))
 ```
 
 <!-- /functions -->

@@ -10,6 +10,7 @@ import type {
   StringifyQueryResult,
 } from "./_types";
 import * as Encoding from "./encoding";
+import * as DataLast from "./utils/_data-last";
 
 export type { QueryObject, QueryValue } from "./_types";
 
@@ -64,6 +65,20 @@ const isList = (value: QueryValue | readonly QueryValue[]): value is readonly Qu
 const encodePair = (key: string, value: QueryValue): string =>
   `${Encoding.encodeQueryKey(key)}=${value === null || value === undefined ? "" : Encoding.encodeQueryValue(value)}`;
 
+const encodeItem = (key: string, value: QueryValue | readonly QueryValue[]): string => {
+  if (value === undefined) {
+    return "";
+  }
+
+  return isList(value)
+    ? value.map((item) => encodePair(key, item)).join("&")
+    : encodePair(key, value);
+};
+
+export function encodeQueryItem<const V extends QueryValue | readonly QueryValue[]>(
+  value: V
+): <const K extends string>(key: K) => StringifyQueryItem<K, V>;
+export function encodeQueryItem(value: QueryValue | readonly QueryValue[]): (key: string) => string;
 /**
  * Encodes one key and its value. An array gives one `key=value` pair for each item, `null` gives an
  * empty value, and `undefined` gives nothing.
@@ -82,14 +97,10 @@ export function encodeQueryItem<
   const V extends QueryValue | readonly QueryValue[],
 >(key: K, value: V): StringifyQueryItem<K, V>;
 export function encodeQueryItem(key: string, value: QueryValue | readonly QueryValue[]): string;
-export function encodeQueryItem(key: string, value: QueryValue | readonly QueryValue[]): string {
-  if (value === undefined) {
-    return "";
-  }
-
-  return isList(value)
-    ? value.map((item) => encodePair(key, item)).join("&")
-    : encodePair(key, value);
+export function encodeQueryItem(
+  ...parameters: DataLast.DataLastArguments<QueryValue | readonly QueryValue[]>
+): string | ((key: string) => string) {
+  return DataLast.applyDataLast(parameters, encodeItem);
 }
 
 /**
@@ -107,7 +118,7 @@ export function stringifyQuery<const T extends QueryObject>(query: T): Stringify
 export function stringifyQuery(query: QueryObject): string;
 export function stringifyQuery(query: QueryObject): string {
   return Record.toEntries(query)
-    .map(([key, value]) => encodeQueryItem(key, value))
+    .map(([key, value]) => encodeItem(key, value))
     .filter((item) => item !== "")
     .join("&");
 }

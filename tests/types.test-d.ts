@@ -1,5 +1,7 @@
 import { describe, expectTypeOf, it } from "@effect/vitest";
-import type { Option, Result } from "effect";
+import * as Function from "effect/Function";
+import type * as Option from "effect/Option";
+import type * as Result from "effect/Result";
 
 import {
   cleanDoubleSlashes,
@@ -65,6 +67,7 @@ import type {
   HasProtocolOptions,
   InvalidDelimiters,
   InvalidPort,
+  JoinURLOptions,
   MissingPathParameter,
   ParsedAuth,
   ParsedHost,
@@ -87,6 +90,8 @@ declare const nullOrBar: "bar" | null;
 declare const emptyOrBar: "" | "bar";
 
 declare const wideBoolean: boolean;
+
+declare const nothing: undefined;
 declare const undefinedOrBar: "bar" | undefined;
 
 declare const optionalOnMissingOptions: { onMissing?: "Empty" };
@@ -148,6 +153,14 @@ describe("query", () => {
     expectTypeOf(
       encodeQueryItem("email", "some email.com")
     ).toEqualTypeOf<"email=some+email.com">();
+  });
+
+  it("encodeQueryItem data-last keeps the literal of the data-first form", () => {
+    expectTypeOf(encodeQueryItem("bar")("foo")).toEqualTypeOf<"foo=bar">();
+    expectTypeOf(encodeQueryItem(["a", "b"])("tags")).toEqualTypeOf<"tags=a&tags=b">();
+    expectTypeOf(encodeQueryItem(nothing)("foo")).toEqualTypeOf<"">();
+    expectTypeOf(encodeQueryItem("foo", nothing)).toEqualTypeOf<"">();
+    expectTypeOf(encodeQueryItem(dyn)(dyn)).toEqualTypeOf<string>();
   });
 
   it("stringifyQuery distributes scalar dispatch over unions", () => {
@@ -416,6 +429,13 @@ describe("base transforms — refined", () => {
     expectTypeOf(withBase(dyn, dyn)).toEqualTypeOf<string>();
   });
 
+  it("withBase data-last keeps the literal, and takes optional options", () => {
+    const options: JoinURLOptions | undefined = undefined;
+
+    expectTypeOf(withBase("/api")("/foo")).toEqualTypeOf<"/api/foo">();
+    expectTypeOf(withBase("/api", options)).toEqualTypeOf<(input: string) => string>();
+  });
+
   it("withoutBase strips the base prefix", () => {
     expectTypeOf(withoutBase("/api/foo", "/api")).toEqualTypeOf<"/foo">();
   });
@@ -551,6 +571,19 @@ describe("equality predicates — refined", () => {
   it("isSamePath knows that an encoded slash is not a slash", () => {
     expectTypeOf(isSamePath("/a%20b", "/a b")).toEqualTypeOf<true>();
     expectTypeOf(isSamePath("/a%2Fb", "/a/b")).toEqualTypeOf<false>();
+  });
+
+  it("isEqual data-last keeps the literal of the data-first form", () => {
+    expectTypeOf(isEqual("/a", "/b")).toEqualTypeOf<false>();
+    expectTypeOf(isEqual("/a")("/a")).toEqualTypeOf<true>();
+    expectTypeOf(isEqual("/foo", { leadingSlash: true })("foo")).toEqualTypeOf<false>();
+    expectTypeOf(isEqual(dyn)(dyn)).toEqualTypeOf<boolean>();
+  });
+
+  it("isSamePath data-last keeps the literal of the data-first form", () => {
+    expectTypeOf(isSamePath("/a b")("/a%20b")).toEqualTypeOf<true>();
+    expectTypeOf(isSamePath("/a/b")("/a%2Fb")).toEqualTypeOf<false>();
+    expectTypeOf(isSamePath(dyn)(dyn)).toEqualTypeOf<boolean>();
   });
 });
 
@@ -1453,5 +1486,22 @@ describe("a union of constants gives the union of the results", () => {
     expectTypeOf(withPort("http://a.com", portText)).toEqualTypeOf<
       Result.Result<"http://a.com:80", InvalidPort>
     >();
+  });
+});
+
+describe("pipe and flow of Effect", () => {
+  it("keep literals", () => {
+    expectTypeOf(
+      Function.pipe("/a" as const, withBase("/api"), withFragment("x"))
+    ).toEqualTypeOf<"/api/a#x">();
+    expectTypeOf(
+      Function.flow(withBase("/api"), withFragment("x"))("/a")
+    ).toEqualTypeOf<"/api/a#x">();
+    expectTypeOf(Function.pipe(joinURL("/a", "b"), withBase("/api"))).toEqualTypeOf<"/api/a/b">();
+  });
+
+  it("a literal first argument without `as const` widens", () => {
+    // https://github.com/Effect-TS/effect/issues/12358
+    expectTypeOf(Function.pipe("/a", isEqual("/a"))).toEqualTypeOf<boolean>();
   });
 });

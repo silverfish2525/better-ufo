@@ -29,6 +29,7 @@ const changeFragment = (input: string, hash: string): string => {
 export function withFragment<const Hash extends string>(
   hash: Hash
 ): <const Input extends string>(input: Input) => Refine<Input, WithFragment<Input, Hash>>;
+export function withFragment(hash: string): (input: string) => string;
 /**
  * Adds or replaces the fragment. It is encoded, and its `#` is optional.
  *

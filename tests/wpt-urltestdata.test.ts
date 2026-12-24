@@ -1,14 +1,15 @@
 // The first 100 web URLs of the WHATWG test suite. `EXPECTED_FAILURES` lists the ones where
 // `parseURL` keeps the text as written and a browser rewrites it. The list may only shrink.
 import { describe, expect, it } from "@effect/vitest";
-import { Array, pipe } from "effect";
+import * as Array from "effect/Array";
+import * as Function from "effect/Function";
 
 import { parseURL } from "../src";
 import { expectedOf, urlCases } from "./fixtures";
 
 const SPECIAL_PREFIXES = ["http:", "https:", "ws:", "wss:", "ftp:", "file:"];
 
-const specialCases = pipe(
+const specialCases = Function.pipe(
   urlCases,
   Array.filter((c) => SPECIAL_PREFIXES.some((prefix) => c.input.toLowerCase().startsWith(prefix)))
 );

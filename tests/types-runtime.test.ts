@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Result } from "effect";
+import * as Result from "effect/Result";
 
 import {
   cleanDoubleSlashes,
@@ -7,6 +7,7 @@ import {
   encodeHost,
   encodeParam,
   encodePath,
+  encodeQueryItem,
   encodeQueryKey,
   encodeQueryValue,
   hasProtocol,
@@ -71,8 +72,12 @@ const cases = [
   exact(hasTrailingSlash("/a?b=/", true), false),
   exact(isEqual("/a%2Fb", "/a/b"), false),
   exact(isEqual("/a b/", "a%20b"), true),
+  exact(isEqual("a%20b")("/a b/"), true),
+  exact(isEqual("/a", { leadingSlash: true })("a"), false),
+  exact(encodeQueryItem(["a b", null])("k"), "k=a+b&k="),
   exact(isRelative("../a"), true),
   exact(isSamePath("/a/?b", "/a?b"), true),
+  exact(isSamePath("/a?b")("/a/?b"), true),
   exact(isScriptProtocol("java\tscript:"), true),
   exact(isScriptProtocol("https:"), false),
   exact(joinRelativeURL(".//a", "b"), ".//a/b"),

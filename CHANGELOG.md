@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## v4.1.1 (2026-12-27)
+
+### v4.1.1 Security
+
+- Errors of `toURL` and `withPathParameters` no longer contain a password, a query or a fragment from the URL. They show `https://a.com/{id}?...`.
+- `hasProtocol`, `parseURL` and `isScriptProtocol` no longer read the Kelvin sign or the long s as an ASCII letter. Browsers do not, and the types already said so.
+
+### v4.1.1 Fixed
+
+- `normalizeURL` and `encodeHost` keep very long host names valid, and do not encode an encoded character again.
+
+[Compare changes](https://github.com/silverfish2525/better-ufo/compare/v4.1.0...v4.1.1)
+
 ## v4.1.0 (2026-12-27)
 
 ### v4.1.0 Added

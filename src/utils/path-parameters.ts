@@ -159,7 +159,12 @@ export function withPathParameters(
   const missing = placeholders.find(({ name }) => Option.isNone(valueOf(name)));
 
   if (onMissing === "Fail" && missing !== undefined) {
-    return Result.fail(Errors.MissingPathParameter.make({ parameter: missing.name, template }));
+    return Result.fail(
+      Errors.MissingPathParameter.make({
+        parameter: missing.name,
+        template: Split.safeURL(template),
+      })
+    );
   }
 
   const fill = (write: (value: string | number) => string): string =>
@@ -180,6 +185,8 @@ export function withPathParameters(
     path,
     fill(() => "xx")
   )
-    ? Result.fail(Errors.PathTraversal.make({ path, template }))
+    ? Result.fail(
+        Errors.PathTraversal.make({ path: Split.safeURL(path), template: Split.safeURL(template) })
+      )
     : Result.succeed(path);
 }

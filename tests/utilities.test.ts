@@ -695,8 +695,8 @@ describe("withPathParameters (issue #243)", () => {
 
   it.each([
     ["/users/{id}/posts", { id: ".." }, "/users/../posts"],
-    ["/users/{id}?x=1", { id: ".." }, "/users/..?x=1"],
-    ["/users/{id}#x", { id: "." }, "/users/.#x"],
+    ["/users/{id}?x=1", { id: ".." }, "/users/..?...", "/users/{id}?..."],
+    ["/users/{id}#x", { id: "." }, "/users/.#...", "/users/{id}#..."],
     ["/{a}{b}/c", { a: ".", b: "." }, "/../c"],
     ["/.{a}/c", { a: "." }, "/../c"],
     ["/%2{a}", { a: "e" }, "/%2e"],
@@ -705,12 +705,15 @@ describe("withPathParameters (issue #243)", () => {
     ["{a}", { a: "javascript:alert(1)" }, "javascript:alert(1)"],
     ["{a}//{b}", { a: "https:", b: "evil.com" }, "https://evil.com"],
     ["https://{a}/{b}", { a: "", b: "evil.com" }, "https:///evil.com"],
-    ["https://good.com{a}", { a: "@evil.com" }, "https://good.com@evil.com"],
-  ] as const)("%s with %o cannot leave the template", (template, parameters, path) => {
-    expect(withPathParameters(wide(template), parameters)).toStrictEqual(
-      Result.fail(PathTraversal.make({ path, template }))
-    );
-  });
+    ["https://good.com{a}", { a: "@evil.com" }, "https://evil.com"],
+  ] as const)(
+    "%s with %o cannot leave the template",
+    (template, parameters, path, safeTemplate: string = template) => {
+      expect(withPathParameters(wide(template), parameters)).toStrictEqual(
+        Result.fail(PathTraversal.make({ path, template: safeTemplate }))
+      );
+    }
+  );
 
   it.each([
     ["/a/../{x}", { x: "b" }, "/a/../b"],

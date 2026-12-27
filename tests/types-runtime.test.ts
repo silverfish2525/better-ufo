@@ -67,6 +67,8 @@ const cases = [
   exact(encodeQueryKey("a=b c"), "a%3Db+c"),
   exact(encodeQueryValue("a b&c+d"), "a+b%26c%2Bd"),
   exact(hasProtocol("java\nscript:x"), true),
+  exact(hasProtocol("Ka:"), false),
+  exact(isScriptProtocol("javaſcript:"), false),
   exact(hasProtocol("//a.com"), false),
   exact(hasProtocol("//a.com", { acceptRelative: true }), true),
   exact(hasTrailingSlash("/a?b=/", true), false),

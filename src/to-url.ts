@@ -1,8 +1,9 @@
-import type * as Cause from "effect/Cause";
+import * as Cause from "effect/Cause";
 import * as Url from "effect/http/Url";
 import * as Predicate from "effect/Predicate";
-import type * as Result from "effect/Result";
+import * as Result from "effect/Result";
 
+import * as Split from "./_split";
 import * as Parse from "./parse";
 import type { ParsedURL } from "./schema";
 
@@ -22,5 +23,11 @@ import type { ParsedURL } from "./schema";
 export const toURL = (
   input: string | ParsedURL,
   base?: string | URL
-): Result.Result<URL, Cause.IllegalArgumentError> =>
-  Url.fromString(Predicate.isString(input) ? input : Parse.stringifyParsedURL(input), base);
+): Result.Result<URL, Cause.IllegalArgumentError> => {
+  const text = Predicate.isString(input) ? input : Parse.stringifyParsedURL(input);
+
+  return Result.mapError(
+    Url.fromString(text, base),
+    () => new Cause.IllegalArgumentError(`Invalid URL: "${Split.safeURL(text)}"`)
+  );
+};

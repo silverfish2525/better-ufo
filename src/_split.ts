@@ -10,7 +10,7 @@ export const WEB_SCHEMES = ["ftp", "http", "https", "ws", "wss"] as const;
 const WEB_PROTOCOLS: ReadonlySet<string> = new Set(WEB_SCHEMES.map((scheme) => `${scheme}:`));
 
 /** A scheme has at least two characters, so that the Windows path `C:/x` stays a path. */
-const SCHEME_RE = /^[a-z][a-z\d+.-]+:/iu;
+const SCHEME_RE = /^[a-zA-Z][a-zA-Z\d+.-]+:/u;
 
 const LEADING_SLASHES_RE = /^[/\\]{2,}/u;
 
@@ -128,3 +128,21 @@ export const withPathSlash = (path: string): string =>
 /** `true` where `scheme:///x` would name the host `x`. */
 export const needsHost = (protocol: string): boolean =>
   protocol === "" || WEB_PROTOCOLS.has(protocol);
+
+/** Hide credentials and opaque suffixes even when the platform rejects the URL. */
+export const safeURL = (input: string): string => {
+  const [path, suffix] = splitAt(stripNoise(input), /[?#]/u);
+  const scheme = /^[^/\\:]*:(?=[/\\]{2})/u.exec(path)?.[0] ?? schemeOf(path);
+  const slashes = /^[/\\]*/u.exec(path.slice(scheme.length))?.[0] ?? "";
+  const prefix = scheme + slashes;
+  const tail = suffix === "" ? "" : `${suffix.charAt(0)}...`;
+
+  // Without slashes this can still be `user:password@host`. One slash starts a path.
+  if (slashes.length === 1 && !WEB_PROTOCOLS.has(scheme.toLowerCase())) {
+    return path + tail;
+  }
+
+  const [authority, rest] = splitAt(path.slice(prefix.length), /[/\\]/u);
+
+  return prefix + authority.slice(authority.lastIndexOf("@") + 1) + rest + tail;
+};

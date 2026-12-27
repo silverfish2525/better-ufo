@@ -11,7 +11,7 @@ import * as DataLast from "./_data-last";
 
 /** `localhost:80` and `a.com:80` are a host and port, not a scheme (unjs/ufo#237). */
 const HOST_PORT_RE =
-  /^(?:localhost|[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+):\d+(?:[/?#]|$)/iu;
+  /^(?:[Ll][Oo][Cc][Aa][Ll][Hh][Oo][Ss][Tt]|[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+):\d+(?:[/?#]|$)/u;
 
 export interface HasProtocolOptions {
   /** Accept `//host` too. */
@@ -81,7 +81,7 @@ export function hasProtocol(
 export function isScriptProtocol<const S extends string>(input: S): IsScriptProtocol<S>;
 export function isScriptProtocol(input?: string): boolean;
 export function isScriptProtocol(input = ""): boolean {
-  return /^(?:blob|data|javascript|vbscript)(?::|$)/iu.test(Split.stripNoise(input));
+  return /^(?:blob|data|javascript|vbscript)(?::|$)/u.test(Split.stripNoise(input).toLowerCase());
 }
 
 const changeProtocol = (input: string, protocol: string): string => {

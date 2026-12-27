@@ -95,7 +95,7 @@ export function parseURL(input = "", defaultProto = ""): ParsedURL {
 
   if (authority !== undefined) {
     const { auth, host } = splitUserinfo(authority);
-    const path = protocol === "file:" ? rest.replace(/^\/(?=[A-Z]:)/iu, "") : rest;
+    const path = protocol === "file:" ? rest.replace(/^\/(?=[a-zA-Z]:)/u, "") : rest;
 
     return {
       ...parsePath(path),

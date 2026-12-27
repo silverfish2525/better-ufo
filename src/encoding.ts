@@ -223,13 +223,20 @@ const MAX_LABEL_LENGTH = 255;
 /** Far above the 253 characters of a real name. `normalize` takes quadratic time on some longer texts. */
 const MAX_NORMALIZED_LENGTH = 4096;
 
+/** Percent escapes are already encoded, including in labels too long for Punycode. */
+const encodeLongName = (name: string): string =>
+  encodeURIComponent(name).replaceAll(
+    /%25(?<hex>[\da-f]{2})/gu,
+    (_, hex: string) => `%${hex.toUpperCase()}`
+  );
+
 const encodeLabel = (label: string): string => {
   if (/^\p{ASCII}*$/u.test(label)) {
     return label;
   }
 
   return label.length > MAX_LABEL_LENGTH
-    ? encodeURIComponent(label)
+    ? encodeLongName(label)
     : `xn--${Punycode.encodePunycode(label)}`;
 };
 
@@ -255,7 +262,9 @@ export function encodeHost(name = ""): string {
   }
 
   if (name.length > MAX_NORMALIZED_LENGTH) {
-    return Percent.encodeHostDelimiters(encodeURIComponent(name.toWellFormed()));
+    return encodeLongName(
+      name.toWellFormed().replaceAll(/[A-Z]/gu, (letter) => letter.toLowerCase())
+    );
   }
 
   const labels = name

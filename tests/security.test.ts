@@ -4,6 +4,8 @@ import * as Result from "effect/Result";
 
 import {
   InvalidPort,
+  MissingPathParameter,
+  PathTraversal,
   cleanDoubleSlashes,
   encodeHost,
   encodeParam,
@@ -20,10 +22,12 @@ import {
   parseURL,
   resolveURL,
   stringifyParsedURL,
+  toURL,
   withBase,
   withFragment,
   withHost,
   withLeadingSlash,
+  withPathParameters,
   withPort,
   withProtocol,
   withQuery,
@@ -267,4 +271,57 @@ describe("a normalised host stays the same when it is normalised again", () => {
       expect(once).toBe(once.replace(/^http:\/\/[^/%]*/u, (host) => host.toLowerCase()));
     }
   );
+});
+
+describe("safe diagnostics and long hosts", () => {
+  it("removes secrets from traversal fields", () => {
+    expect(withPathParameters("https://user:pass@a/{id}?token=x", { id: ".." })).toStrictEqual(
+      Result.fail(PathTraversal.make({ path: "https://a/..?...", template: "https://a/{id}?..." }))
+    );
+  });
+
+  it("keeps the missing parameter name without secrets", () => {
+    const template = ["//user:pass@a", "{id}#secret"].join("/");
+
+    expect(withPathParameters(template, {}, { onMissing: "Fail" })).toStrictEqual(
+      Result.fail(MissingPathParameter.make({ parameter: "id", template: "//a/{id}#..." }))
+    );
+  });
+
+  it("reports invalid URLs without secrets or a cause", () => {
+    expect(
+      Result.mapError(toURL("http://u:p@bad host/?secret"), ({ message, cause }) => [
+        message,
+        cause,
+      ])
+    ).toStrictEqual(Result.fail(['Invalid URL: "http://bad host/?..."', undefined]));
+  });
+
+  it("keeps escapes and folds ASCII in long hosts", () => {
+    const prefix = "a".repeat(4097);
+
+    expect(encodeHost(`${prefix}B%2f`).slice(prefix.length)).toBe("b%2F");
+  });
+
+  it.each([400, 4200])("normalizes a long host once at length %i", (length) => {
+    const input = `https://${"A".repeat(length)}é%21/`;
+    const normalized = normalizeURL(input);
+
+    expect(new URL(normalized).host).toBe(new URL(input).host);
+    expect(normalizeURL(normalized)).toBe(normalized);
+  });
+});
+
+describe("an error does not repeat a password without a scheme", () => {
+  it.each([
+    ["user:password@a.com/{id}", "user:a.com/{id}"],
+    ["u:password@a.com/{id}?token=secret", "a.com/{id}?..."],
+    ["/users/a@b/{id}", "/users/a@b/{id}"],
+  ])("%s", (template, shown) => {
+    const none: Record<string, string> = {};
+
+    expect(withPathParameters(template, none, { onMissing: "Fail" })).toStrictEqual(
+      Result.fail(MissingPathParameter.make({ parameter: "id", template: shown }))
+    );
+  });
 });

@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## v4.1.0 (2026-12-27)
+
+### v4.1.0 Added
+
+- `isEqual`, `isSamePath` and `encodeQueryItem` work in `pipe`: `pipe("/a/", isEqual("/a"))`.
+- The `pipe` forms of `withoutBase`, `withQuery`, `filterQuery`, `withFragment`, `withHost` and `withProtocol` have a wide overload, `(value: string) => (input: string) => string`.
+
+### v4.1.0 Fixed
+
+- `withBase(input, undefined)` from JavaScript returns the input. It returned a function.
+
+[Compare changes](https://github.com/silverfish2525/better-ufo/compare/v4.0.1...v4.1.0)
+
 ## v4.0.1 (2026-12-23)
 
 ### v4.0.1 Fixed

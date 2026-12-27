@@ -576,6 +576,7 @@ describe("equality predicates — refined", () => {
   it("isEqual data-last keeps the literal of the data-first form", () => {
     expectTypeOf(isEqual("/a", "/b")).toEqualTypeOf<false>();
     expectTypeOf(isEqual("/a")("/a")).toEqualTypeOf<true>();
+    expectTypeOf(isEqual("/a", { leadingSlash: true })("/a")).toEqualTypeOf<true>();
     expectTypeOf(isEqual("/foo", { leadingSlash: true })("foo")).toEqualTypeOf<false>();
     expectTypeOf(isEqual(dyn)(dyn)).toEqualTypeOf<boolean>();
   });

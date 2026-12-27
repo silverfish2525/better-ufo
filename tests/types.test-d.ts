@@ -429,8 +429,8 @@ describe("base transforms — refined", () => {
     expectTypeOf(withBase(dyn, dyn)).toEqualTypeOf<string>();
   });
 
-  it("withBase data-last keeps the literal, and takes optional options", () => {
-    const options: JoinURLOptions | undefined = undefined;
+  it("withBase data-last keeps the literal, and widens with options", () => {
+    const options: JoinURLOptions = { allowProtocolRelative: true };
 
     expectTypeOf(withBase("/api")("/foo")).toEqualTypeOf<"/api/foo">();
     expectTypeOf(withBase("/api", options)).toEqualTypeOf<(input: string) => string>();
@@ -576,6 +576,7 @@ describe("equality predicates — refined", () => {
   it("isEqual data-last keeps the literal of the data-first form", () => {
     expectTypeOf(isEqual("/a", "/b")).toEqualTypeOf<false>();
     expectTypeOf(isEqual("/a")("/a")).toEqualTypeOf<true>();
+    expectTypeOf(isEqual("/a", { leadingSlash: true })("/a")).toEqualTypeOf<true>();
     expectTypeOf(isEqual("/foo", { leadingSlash: true })("foo")).toEqualTypeOf<false>();
     expectTypeOf(isEqual(dyn)(dyn)).toEqualTypeOf<boolean>();
   });

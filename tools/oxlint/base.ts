@@ -30,7 +30,6 @@ export const base: OxlintConfig = {
     "max-statements": "off",
     "new-cap": "off",
     "no-continue": "off",
-    "no-control-regex": "off",
     "no-magic-numbers": "off",
     "no-redeclare": "off",
     "no-script-url": "off",

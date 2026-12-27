@@ -130,4 +130,24 @@ describe("an inferred constant is the value at runtime", () => {
     // @ts-expect-error -- `string` is not a constant, so `exact` refuses it.
     expect(exact(withQuery(wide, { b: 1 }), "/a?b=1").actual).toBe("/a?b=1");
   });
+
+  it("a missing URL is not equal, and is never taken for the pipe form", () => {
+    const missing = undefined;
+
+    // @ts-expect-error -- JavaScript can pass a missing URL.
+    expect(isEqual("/a", missing)).toBe(false);
+    // @ts-expect-error -- JavaScript can pass a missing URL.
+    expect(isEqual("/a", null)).toBe(false);
+    // @ts-expect-error -- JavaScript can pass a missing URL.
+    expect(isEqual("/a", undefined, { leadingSlash: true })).toBe(false);
+  });
+
+  it("a missing base is no base, and is never taken for the pipe form", () => {
+    const missing = undefined;
+
+    // @ts-expect-error -- JavaScript can pass a missing base.
+    expect(withBase("//evil.com/a", missing)).toBe("/evil.com/a");
+    // @ts-expect-error -- JavaScript can pass a missing base.
+    expect(withBase("/a", null)).toBe("/a");
+  });
 });

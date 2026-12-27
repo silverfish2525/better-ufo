@@ -1,3 +1,4 @@
+import * as Array from "effect/Array";
 import * as Predicate from "effect/Predicate";
 
 import type { IsEqualResult, NoOptions } from "../_types";
@@ -29,11 +30,15 @@ const equalURLs = (a: string, b: string, options: CompareURLOptions = {}): boole
 
 const samePath = (a: string, b: string): boolean => equalURLs(a, b, { leadingSlash: true });
 
-export function isEqual<
-  const B extends string,
-  const Options extends CompareURLOptions = NoOptions,
->(b: B, options?: Options): <const A extends string>(a: A) => IsEqualResult<A, B, Options>;
-export function isEqual(b: string, options?: CompareURLOptions): (a: string) => boolean;
+// oxlint-disable-next-line effecttsgo/missing-pipeable-signature -- The rule wants `options?` in the pipe form, but then `isEqual(a, undefined)` has the type of a function.
+export function isEqual<const B extends string>(
+  b: B
+): <const A extends string>(a: A) => IsEqualResult<A, B, NoOptions>;
+export function isEqual<const B extends string, const Options extends CompareURLOptions>(
+  b: B,
+  options: Options
+): <const A extends string>(a: A) => IsEqualResult<A, B, Options>;
+export function isEqual(b: string): (a: string) => boolean;
 /**
  * Checks if two URLs mean the same. Differences in encoding and in the slashes around the path do
  * not count, unless an option makes them count.
@@ -58,12 +63,20 @@ export function isEqual<
 export function isEqual(a: string, b: string, options?: CompareURLOptions): boolean;
 export function isEqual(
   aOrB: string,
-  bOrOptions?: string | CompareURLOptions,
-  options?: CompareURLOptions
+  ...rest: readonly [bOrOptions?: string | CompareURLOptions, options?: CompareURLOptions]
 ): boolean | ((a: string) => boolean) {
-  return Predicate.isString(bOrOptions)
-    ? equalURLs(aOrB, bOrOptions, options)
-    : (a) => equalURLs(a, aOrB, bOrOptions);
+  const [bOrOptions, options] = rest;
+
+  if (Predicate.isString(bOrOptions)) {
+    return equalURLs(aOrB, bOrOptions, options);
+  }
+
+  // JavaScript can pass a missing URL, and a returned function would be truthy.
+  if (Array.isReadonlyArrayNonEmpty(rest) && !Predicate.isObject(bOrOptions)) {
+    return false;
+  }
+
+  return (a) => equalURLs(a, aOrB, bOrOptions);
 }
 
 export function isSamePath<const B extends string>(

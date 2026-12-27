@@ -1,3 +1,4 @@
+import * as Array from "effect/Array";
 import * as Option from "effect/Option";
 import * as Predicate from "effect/Predicate";
 
@@ -29,10 +30,11 @@ const changeBase = (input: string, base: string, options?: JoinURLOptions): stri
     : Join.joinURL(Slash.withoutTrailingSlash(base), path);
 };
 
+// oxlint-disable-next-line effecttsgo/missing-pipeable-signature -- The rule wants `options?` in the pipe form, but then `withBase(input, undefined)` has the type of a function.
 export function withBase<const Base extends string>(
   base: Base
 ): <const Input extends string>(input: Input) => WithBaseResult<Input, Base>;
-export function withBase(base: string, options?: JoinURLOptions): (input: string) => string;
+export function withBase(base: string, options: JoinURLOptions): (input: string) => string;
 /**
  * Puts a base before a path, unless it is already there. An absolute URL stays as it is.
  *
@@ -56,12 +58,20 @@ export function withBase<const Input extends string, const Base extends string>(
 export function withBase(input: string, base: string, options?: JoinURLOptions): string;
 export function withBase(
   inputOrBase: string,
-  baseOrOptions?: string | JoinURLOptions,
-  options?: JoinURLOptions
+  ...rest: readonly [baseOrOptions?: string | JoinURLOptions, options?: JoinURLOptions]
 ): string | ((input: string) => string) {
-  return Predicate.isString(baseOrOptions)
-    ? changeBase(inputOrBase, baseOrOptions, options)
-    : (input) => changeBase(input, inputOrBase, baseOrOptions);
+  const [baseOrOptions, options] = rest;
+
+  if (Predicate.isString(baseOrOptions)) {
+    return changeBase(inputOrBase, baseOrOptions, options);
+  }
+
+  // JavaScript can pass a missing base, and the caller expects a string.
+  if (Array.isReadonlyArrayNonEmpty(rest) && !Predicate.isObject(baseOrOptions)) {
+    return changeBase(inputOrBase, "", options);
+  }
+
+  return (input) => changeBase(input, inputOrBase, baseOrOptions);
 }
 
 const stripBase = (input: string, base: string): string =>

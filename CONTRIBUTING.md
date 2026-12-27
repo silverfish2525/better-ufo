@@ -40,9 +40,10 @@ The commit hook runs the full gate, and so does CI on Node.js 22, 24 and 26.
 1. Run `vp run release`. It runs the gate, writes the changelog, and pushes a commit and a tag.
 2. The `publish` workflow builds the package and stages it on npm.
 3. Check the staged version, then approve it with 2FA: `npm stage approve <id>`.
+4. The workflow waits for the approval, checks that npm has the package that it built, and creates the GitHub Release from the changelog. If it waited too long, run the `release` job again.
 
 These settings live outside the repository, and the approval step protects nothing without them:
 
 - npm: the trusted publisher allows `npm stage publish` only, not `npm publish`. The package requires 2FA and disallows tokens.
-- GitHub environment `npm`: only `v*` tags can deploy, and a reviewer approves.
+- GitHub environment `npm`: only `v*` tags can deploy. It has no reviewer, because the 2FA approval on npm is the gate.
 - GitHub rulesets: only maintainers can create `v*` tags, and `main` requires `runtime (22)`, `runtime (24)` and `runtime (26)`.

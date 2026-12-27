@@ -32,4 +32,5 @@ Please report:
 - **No stored npm token.** GitHub Actions signs in to npm with OIDC (trusted publishing), and each release has provenance. Check it with `npm audit signatures`.
 - **Two steps to release.** The workflow only stages a version. A maintainer approves it with 2FA. This needs the npm settings that [CONTRIBUTING.md](https://github.com/silverfish2525/better-ufo/blob/main/CONTRIBUTING.md#release) lists.
 - **An isolated release job.** The job that can sign in to npm installs no dependencies and uses no cache.
+- **A separate job for the GitHub Release.** It runs no repository code, cannot sign in to npm, and stops if the package on npm is not the one that was built.
 - **Pinned inputs.** Actions are pinned to a commit, and `pnpm-lock.yaml` is committed. Renovate waits 7 days after a release before it opens an update.

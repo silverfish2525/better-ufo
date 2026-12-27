@@ -6,11 +6,11 @@
 
 ## Official Effect-native presets
 
-`vite.config.ts` extends `recommended` and `effectNative` from `@effect/tsgo/oxlint-presets` 0.79.0. `base.ts` turns off the few rules that conflict with this repository.
+`vite.config.ts` extends `recommended` and `effectNative` from `@effect/tsgo/oxlint-presets` 0.80.0. `base.ts` turns off the few rules that conflict with this repository.
 
 ## Plugin API and versions
 
-The Oxlint plugins import `vite-plus/lint/plugins`; `@oxlint/plugins` is not a separate dependency. `vite-plus` is pinned to `1.11.1`, `@effect/tsgo` to `0.79.0`, `tsrs` is overridden to `7.1.0`, and `vite` is aliased to `npm:@voidzero-dev/vite-plus-core@8.4.4001`.
+The Oxlint plugins import `vite-plus/lint/plugins`; `@oxlint/plugins` is not a separate dependency. `vite-plus` is pinned to `1.12.0`, `@effect/tsgo` to `0.80.0`, Vite+ pins `tsrs` to `7.1.0`, and `vite` is aliased to `npm:@voidzero-dev/vite-plus-core@8.4.5000`.
 
 ## Vendored from rat-stack
 

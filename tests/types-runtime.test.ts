@@ -141,4 +141,13 @@ describe("an inferred constant is the value at runtime", () => {
     // @ts-expect-error -- JavaScript can pass a missing URL.
     expect(isEqual("/a", undefined, { leadingSlash: true })).toBe(false);
   });
+
+  it("a missing base is no base, and is never taken for the pipe form", () => {
+    const missing = undefined;
+
+    // @ts-expect-error -- JavaScript can pass a missing base.
+    expect(withBase("//evil.com/a", missing)).toBe("/evil.com/a");
+    // @ts-expect-error -- JavaScript can pass a missing base.
+    expect(withBase("/a", null)).toBe("/a");
+  });
 });

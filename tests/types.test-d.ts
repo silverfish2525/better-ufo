@@ -429,8 +429,8 @@ describe("base transforms — refined", () => {
     expectTypeOf(withBase(dyn, dyn)).toEqualTypeOf<string>();
   });
 
-  it("withBase data-last keeps the literal, and takes optional options", () => {
-    const options: JoinURLOptions | undefined = undefined;
+  it("withBase data-last keeps the literal, and widens with options", () => {
+    const options: JoinURLOptions = { allowProtocolRelative: true };
 
     expectTypeOf(withBase("/api")("/foo")).toEqualTypeOf<"/api/foo">();
     expectTypeOf(withBase("/api", options)).toEqualTypeOf<(input: string) => string>();

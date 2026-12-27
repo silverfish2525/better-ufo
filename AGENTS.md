@@ -52,7 +52,7 @@ vp run build    # dist/, checked by attw and publint
 ## Gotchas
 
 - `vp install` runs `prepare`, which patches `tsrs` and Oxlint with the Effect rules (`@effect/tsgo`). After `--ignore-scripts` those rules do not exist.
-- Vite+ type-checks and lints on `tsrs`. The override in `pnpm-workspace.yaml` holds it at a version that `@effect/tsgo` supports, so update both together.
+- Vite+ type-checks and lints on `tsrs`, which Vite+ pins. `vite-plus` and `@effect/tsgo` must move together because tsgo supports only certain Oxlint and tsrs versions.
 - `vite` is an alias of `@voidzero-dev/vite-plus-core`. Leave it.
 - Use pnpm through `vp`, never npm or yarn.
 - `unjs/ufo#237` and similar references point to the upstream project on purpose.

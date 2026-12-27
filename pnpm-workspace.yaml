@@ -1,9 +1,4 @@
 runtimeOnFail: ignore
 pmOnFail: ignore
 overrides:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
-  tsrs: 7.1.0
-
-allowBuilds:
-  "@parcel/watcher": true
-  esbuild: true
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000

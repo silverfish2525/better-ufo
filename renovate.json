@@ -23,8 +23,7 @@
         "@vitest/coverage-v8",
         "effect",
         "@effect/tsgo",
-        "@effect/vitest",
-        "tsrs"
+        "@effect/vitest"
       ],
       "automerge": false,
       "labels": ["needs-review"],

@@ -76,13 +76,16 @@ pipe("http://old.com/a", withHost("new.com"), withProtocol("https://"), withQuer
 // "https://new.com/a?v=2"
 ```
 
-Effect's `pipe` widens a string written directly as its first argument to `string` ([Effect-TS/effect#12358](https://github.com/Effect-TS/effect/issues/12358)). Add `as const` to keep the exact type:
+Effect's `pipe` widens a string literal first argument to `string`, and Effect keeps it that way on purpose ([Effect-TS/effect#12358](https://github.com/Effect-TS/effect/issues/12358)). Add `as const` to keep the exact type, and for a variable put it on the declaration:
 
 ```ts
 import { withBase } from "better-ufo";
 import { pipe } from "effect";
 
 pipe("/a" as const, withBase("/api")); // type "/api/a"
+
+const path = "/a" as const;
+pipe(path, withBase("/api")); // type "/api/a"
 ```
 
 ## Functions

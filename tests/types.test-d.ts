@@ -1491,6 +1491,9 @@ describe("a union of constants gives the union of the results", () => {
 
 describe("pipe and flow of Effect", () => {
   it("keep literals", () => {
+    const path = "/a" as const;
+
+    expectTypeOf(Function.pipe(path, withBase("/api"))).toEqualTypeOf<"/api/a">();
     expectTypeOf(
       Function.pipe("/a" as const, withBase("/api"), withFragment("x"))
     ).toEqualTypeOf<"/api/a#x">();
@@ -1502,6 +1505,9 @@ describe("pipe and flow of Effect", () => {
 
   it("a literal first argument without `as const` widens", () => {
     // https://github.com/Effect-TS/effect/issues/12358
+    const path = "/a";
+
     expectTypeOf(Function.pipe("/a", isEqual("/a"))).toEqualTypeOf<boolean>();
+    expectTypeOf(Function.pipe(path, withBase("/api"))).toEqualTypeOf<string>();
   });
 });
